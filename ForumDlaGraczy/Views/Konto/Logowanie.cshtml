@@ -1,0 +1,38 @@
+@model ForumDlaGraczy.Models.ViewModels.LogowanieViewModel
+
+@{
+    ViewData["Title"] = "Logowanie";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-5">
+        <h2 class="mb-4 text-white">Zaloguj się</h2>
+
+        <form asp-controller="Konto" asp-action="Logowanie" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="NazwaUzytkownika" class="form-label text-white"></label>
+                <input asp-for="NazwaUzytkownika" class="form-control" />
+                <span asp-validation-for="NazwaUzytkownika" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Haslo" class="form-label text-white"></label>
+                <input asp-for="Haslo" class="form-control" />
+                <span asp-validation-for="Haslo" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3 form-check">
+                <input asp-for="ZapamietajMnie" class="form-check-input" />
+                <label asp-for="ZapamietajMnie" class="form-check-label text-white"></label>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 mt-2">Zaloguj się</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

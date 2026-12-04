@@ -18,7 +18,7 @@
 <nav class="pasek-nawigacji">
     <div class="sekcja_menu">
         <div class="Logo">
-            <a href="#" class="flex items-center gap-3">
+            <a asp-controller="Home" asp-action="Index" class="flex items-center gap-3">
                 <i class="fa-solid fa-gamepad text-3xl logo-ikonka"></i>
                 <span class="text-2xl font-bold text-white tracking-wider">
             Player<span class="logo-napis">Zone</span>
@@ -41,15 +41,28 @@
     </div>
     
     <div class="sekcja_menu">
-        <div class="Powiadomienia">
-            <i class="fa-solid fa-bell"></i>
-        </div>
-        <div class="Logowanie">
-            Zaloguj
-        </div>
-        <div class="Rejestracja">
-            Załóż konto
-        </div>
+          <div class="Powiadomienia">
+            <i class="fa-solid fa-bell"></i>     
+          </div>
+    
+    @if (User.Identity?.IsAuthenticated == true)
+        {
+            <span class="text-white">Cześć, <strong>@User.Identity.Name</strong>!</span>
+
+            <form asp-controller="Konto" asp-action="Wyloguj" method="post" class="d-inline">
+                <button type="submit" class="Logowanie">Wyloguj</button>
+            </form>
+        }
+        else
+        {
+            <a asp-controller="Konto" asp-action="Logowanie" class="Logowanie text-decoration-none">
+                Zaloguj
+            </a>
+
+            <a asp-controller="Konto" asp-action="Rejestracja" class="Rejestracja text-decoration-none">
+                Zarejestruj się
+            </a>
+        }
     </div>
 </nav>
 

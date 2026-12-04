@@ -1,0 +1,48 @@
+@model ForumDlaGraczy.Models.ViewModels.RejestracjaViewModel
+
+@{
+    ViewData["Title"] = "Rejestracja";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-5">
+        <h2 class="mb-4 text-white">Załóż konto</h2>
+
+        <form asp-controller="Konto" asp-action="Rejestracja" method="post">
+            @* Ogólne błędy np. z Identity: zajęty login, za słabe hasło *@
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="NazwaUzytkownika" class="form-label text-white"></label>
+                <input asp-for="NazwaUzytkownika" class="form-control" />
+                <span asp-validation-for="NazwaUzytkownika" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label text-white"></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Haslo" class="form-label text-white"></label>
+                <input asp-for="Haslo" class="form-control" />
+                <span asp-validation-for="Haslo" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="PowtorzHaslo" class="form-label text-white"></label>
+                <input asp-for="PowtorzHaslo" class="form-control" />
+                <span asp-validation-for="PowtorzHaslo" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 mt-2">Zarejestruj się</button>
+        </form>
+    </div>
+</div>
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

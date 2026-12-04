@@ -12,12 +12,17 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
 
-builder.Services.AddIdentity<UzytkownikAplikacji, IdentityRole>(options => 
+builder.Services.AddIdentity<UzytkownikAplikacjiModel, IdentityRole>(options => 
     {
         options.SignIn.RequireConfirmedAccount = false; // Wyłączamy wymóg potwierdzania maila na start
     })
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Konto/Logowanie";
+});
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
@@ -34,7 +39,7 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
-
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
