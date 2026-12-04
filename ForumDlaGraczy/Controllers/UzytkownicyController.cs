@@ -4,15 +4,16 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using ForumDlaGraczy.Models;
 
+
 namespace ForumDlaGraczy.Controllers
 {
     [Authorize(Roles = "Administrator")]
     public class UzytkownicyController : Controller
     {
-        private readonly UserManager<UzytkownikAplikacji> _userManager;
+        private readonly UserManager<UzytkownikAplikacjiModel> _userManager;
 
         public UzytkownicyController(
-            UserManager<UzytkownikAplikacji> userManager)
+            UserManager<UzytkownikAplikacjiModel> userManager)
         {
             _userManager = userManager;
         }
@@ -43,6 +44,7 @@ namespace ForumDlaGraczy.Controllers
         }
 
         // Formularz edycji użytkownika
+        [Authorize(Roles = "Administrator")]
         [HttpGet]
         public async Task<IActionResult> Edytuj(string id)
         {
@@ -64,6 +66,7 @@ namespace ForumDlaGraczy.Controllers
         }
 
         // Obsługa edycji użytkownika
+        [Authorize(Roles = "Administrator")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edytuj(
@@ -120,6 +123,7 @@ namespace ForumDlaGraczy.Controllers
         }
 
         // Blokowanie konta użytkownika
+        [Authorize(Roles = "Administrator")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Zablokuj(string id)
@@ -161,6 +165,7 @@ namespace ForumDlaGraczy.Controllers
         }
 
         // Odblokowanie konta użytkownika
+        [Authorize(Roles = "Administrator")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Odblokuj(string id)
