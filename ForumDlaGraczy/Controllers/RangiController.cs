@@ -1,54 +1,87 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
+﻿using ForumDlaGraczy.Data;
 using ForumDlaGraczy.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 
 namespace ForumDlaGraczy.Controllers
 {
-	public class RangiController : Controller
-	{
-		// Przykładowi użytkownicy i rangi
-		private void PrzygotujListy()
-		{
-			ViewBag.Uzytkownicy = new List<SelectListItem>
-			{
-				new SelectListItem { Value = "1", Text = "Gracz123" },
-				new SelectListItem { Value = "2", Text = "GamingMaster" },
-				new SelectListItem { Value = "3", Text = "ProPlayer" }
-			};
+    [Authorize(Roles = "Administrator")]
+    public class RangiController : Controller
+    {
+        private readonly ApplicationDbContext _context;
 
-			ViewBag.Rangi = new List<SelectListItem>
-			{
-				new SelectListItem { Value = "Nowicjusz", Text = "Nowicjusz" },
-				new SelectListItem { Value = "Aktywny gracz", Text = "Aktywny gracz" },
-				new SelectListItem { Value = "Stały bywalec", Text = "Stały bywalec" },
-				new SelectListItem { Value = "Weteran forum", Text = "Weteran forum" }
-			};
-		}
+        public RangiController(ApplicationDbContext context)
+        {
+            _context = context;
+        }
 
-        // Formularza zmiany rangi
+        // Pobieranie użytkowników i rang z bazy
+        private async Task PrzygotujListy()
+        {
+            var uzytkownicy = await _context.Users.ToListAsync();
+
+            ViewBag.Uzytkownicy = uzytkownicy.Select(u => new SelectListItem
+            {
+                Value = u.Id,
+                Text = u.UserName ?? "Bez nazwy"
+            }).ToList();
+
+            var rangi = await _context.Rangi.ToListAsync();
+
+            ViewBag.Rangi = rangi.Select(r => new SelectListItem
+            {
+                Value = r.Id.ToString(),
+                Text = r.Nazwa
+            }).ToList();
+        }
+
+        // Formularz zmiany rangi
         [HttpGet]
-		public IActionResult Edytuj()
-		{
-			PrzygotujListy();
+        public async Task<IActionResult> Edytuj()
+        {
+            await PrzygotujListy();
 
-			return View();
-		}
+            return View();
+        }
 
-		// Obsługa formularza zmiany rangi
-		[HttpPost]
-		[ValidateAntiForgeryToken]
-		public IActionResult Edytuj(ZmianaRangiModel model)
-		{
-			PrzygotujListy();
+        // Obsługa formularza zmiany rangi
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edytuj(ZmianaRangiModel model)
+        {
+            await PrzygotujListy();
 
-			if (!ModelState.IsValid)
-			{
-				return View(model);
-			}
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
 
-			ViewBag.Komunikat = "Ranga użytkownika została poprawnie wybrana!";
+            var uzytkownik = await _context.Users
+                .FirstOrDefaultAsync(u => u.Id == model.UzytkownikId);
 
-			return View(model);
-		}
-	}
+            if (uzytkownik == null)
+            {
+                return NotFound();
+            }
+
+            var ranga = await _context.Rangi
+                .FirstOrDefaultAsync(r => r.Id == model.Ranga.Value);
+
+            if (ranga == null)
+            {
+                ModelState.AddModelError("Ranga", "Wybrana ranga nie istnieje.");
+                return View(model);
+            }
+
+            uzytkownik.RangaId = ranga.Id;
+
+            await _context.SaveChangesAsync();
+
+            TempData["Komunikat"] = "Ranga użytkownika została zmieniona!";
+
+            return RedirectToAction("Edytuj");
+        }
+    }
 }

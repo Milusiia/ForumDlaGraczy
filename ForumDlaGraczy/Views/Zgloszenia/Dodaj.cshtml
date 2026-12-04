@@ -1,0 +1,52 @@
+﻿@model ForumDlaGraczy.Models.ZgloszenieModel
+
+@{
+    ViewData["Title"] = "Zgłoś wiadomość";
+}
+
+<div class="formularz-container">
+    <div class="formularz-panel">
+
+        <div class="formularz-naglowek">
+            <h2><i class="fa-solid fa-flag"></i> Zgłoś wiadomość</h2>
+            <p>Opisz, dlaczego ta wiadomość powinna zostać sprawdzona przez administratora.</p>
+        </div>
+
+        <form asp-controller="Zgloszenia" asp-action="Dodaj" method="post">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" asp-for="OdpowiedzId" />
+
+            <div class="pole-formularza">
+                <label asp-for="Powod">Powód zgłoszenia</label>
+                <textarea asp-for="Powod"
+                          class="form-control"
+                          rows="5"
+                          maxlength="300"
+                          placeholder="Wpisz powód zgłoszenia..."></textarea>
+                <span asp-validation-for="Powod" class="text-danger"></span>
+            </div>
+
+            <div class="przyciski-formularza">
+                <button type="submit" class="przycisk-dodaj">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    Wyślij zgłoszenie
+                </button>
+
+                <a asp-controller="Home"
+                   asp-action="Index"
+                   class="przycisk-wiadomosci">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Powrót
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

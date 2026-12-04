@@ -44,6 +44,30 @@ namespace ForumDlaGraczy.Migrations
                     b.ToTable("Kategorie");
                 });
 
+            modelBuilder.Entity("ForumDlaGraczy.Models.ModeratorPodforumModel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("PodforumId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UzytkownikId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PodforumId");
+
+                    b.HasIndex("UzytkownikId");
+
+                    b.ToTable("ModeratorzyPodforow");
+                });
+
             modelBuilder.Entity("ForumDlaGraczy.Models.OdpowiedzModel", b =>
                 {
                     b.Property<int>("Id")
@@ -106,6 +130,12 @@ namespace ForumDlaGraczy.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("CzyAnonimowiMogaOgladac")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("CzyAnonimowiMogaPisac")
+                        .HasColumnType("bit");
+
                     b.Property<int>("KategoriaForumId")
                         .HasColumnType("int");
 
@@ -119,6 +149,8 @@ namespace ForumDlaGraczy.Migrations
                         .HasColumnType("nvarchar(300)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("KategoriaForumId");
 
                     b.ToTable("Podfora");
                 });
@@ -170,6 +202,31 @@ namespace ForumDlaGraczy.Migrations
                     b.ToTable("PrywatneWiadomosci");
                 });
 
+            modelBuilder.Entity("ForumDlaGraczy.Models.RangaModel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Nazwa")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Opis")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("WymaganaLiczbaPostow")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Rangi");
+                });
+
             modelBuilder.Entity("ForumDlaGraczy.Models.UzytkownikAplikacjiModel", b =>
                 {
                     b.Property<string>("Id")
@@ -218,6 +275,9 @@ namespace ForumDlaGraczy.Migrations
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("bit");
 
+                    b.Property<int?>("RangaId")
+                        .HasColumnType("int");
+
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");
 
@@ -244,6 +304,8 @@ namespace ForumDlaGraczy.Migrations
                         .IsUnique()
                         .HasDatabaseName("UserNameIndex")
                         .HasFilter("[NormalizedUserName] IS NOT NULL");
+
+                    b.HasIndex("RangaId");
 
                     b.ToTable("AspNetUsers", (string)null);
                 });
@@ -314,6 +376,43 @@ namespace ForumDlaGraczy.Migrations
                     b.HasIndex("OdpowiedzId");
 
                     b.ToTable("Zalaczniki");
+                });
+
+            modelBuilder.Entity("ForumDlaGraczy.Models.ZgloszenieModel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("DataZgloszenia")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("OdpowiedzId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Powod")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("ZglaszajacyId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OdpowiedzId");
+
+                    b.HasIndex("ZglaszajacyId");
+
+                    b.ToTable("Zgloszenia");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -449,6 +548,25 @@ namespace ForumDlaGraczy.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("ForumDlaGraczy.Models.ModeratorPodforumModel", b =>
+                {
+                    b.HasOne("ForumDlaGraczy.Models.PodforumModel", "Podforum")
+                        .WithMany()
+                        .HasForeignKey("PodforumId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ForumDlaGraczy.Models.UzytkownikAplikacjiModel", "Uzytkownik")
+                        .WithMany()
+                        .HasForeignKey("UzytkownikId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Podforum");
+
+                    b.Navigation("Uzytkownik");
+                });
+
             modelBuilder.Entity("ForumDlaGraczy.Models.OdpowiedzModel", b =>
                 {
                     b.HasOne("ForumDlaGraczy.Models.UzytkownikAplikacjiModel", "Autor")
@@ -468,6 +586,17 @@ namespace ForumDlaGraczy.Migrations
                     b.Navigation("Temat");
                 });
 
+            modelBuilder.Entity("ForumDlaGraczy.Models.PodforumModel", b =>
+                {
+                    b.HasOne("ForumDlaGraczy.Models.KategoriaForumModel", "KategoriaForum")
+                        .WithMany("Podfora")
+                        .HasForeignKey("KategoriaForumId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("KategoriaForum");
+                });
+
             modelBuilder.Entity("ForumDlaGraczy.Models.PrywatnaWiadomoscModel", b =>
                 {
                     b.HasOne("ForumDlaGraczy.Models.UzytkownikAplikacjiModel", "Nadawca")
@@ -485,6 +614,15 @@ namespace ForumDlaGraczy.Migrations
                     b.Navigation("Nadawca");
 
                     b.Navigation("Odbiorca");
+                });
+
+            modelBuilder.Entity("ForumDlaGraczy.Models.UzytkownikAplikacjiModel", b =>
+                {
+                    b.HasOne("ForumDlaGraczy.Models.RangaModel", "Ranga")
+                        .WithMany("Uzytkownicy")
+                        .HasForeignKey("RangaId");
+
+                    b.Navigation("Ranga");
                 });
 
             modelBuilder.Entity("ForumDlaGraczy.Models.WatekModel", b =>
@@ -515,6 +653,25 @@ namespace ForumDlaGraczy.Migrations
                         .IsRequired();
 
                     b.Navigation("Odpowiedz");
+                });
+
+            modelBuilder.Entity("ForumDlaGraczy.Models.ZgloszenieModel", b =>
+                {
+                    b.HasOne("ForumDlaGraczy.Models.OdpowiedzModel", "Odpowiedz")
+                        .WithMany()
+                        .HasForeignKey("OdpowiedzId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ForumDlaGraczy.Models.UzytkownikAplikacjiModel", "Zglaszajacy")
+                        .WithMany()
+                        .HasForeignKey("ZglaszajacyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Odpowiedz");
+
+                    b.Navigation("Zglaszajacy");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -568,9 +725,19 @@ namespace ForumDlaGraczy.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ForumDlaGraczy.Models.KategoriaForumModel", b =>
+                {
+                    b.Navigation("Podfora");
+                });
+
             modelBuilder.Entity("ForumDlaGraczy.Models.OdpowiedzModel", b =>
                 {
                     b.Navigation("Zalaczniki");
+                });
+
+            modelBuilder.Entity("ForumDlaGraczy.Models.RangaModel", b =>
+                {
+                    b.Navigation("Uzytkownicy");
                 });
 
             modelBuilder.Entity("ForumDlaGraczy.Models.UzytkownikAplikacjiModel", b =>

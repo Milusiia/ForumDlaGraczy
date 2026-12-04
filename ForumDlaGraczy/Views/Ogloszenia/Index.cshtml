@@ -19,14 +19,17 @@
             </div>
         }
 
-        <div class="przyciski-formularza">
-            <a asp-controller="Ogloszenia"
-               asp-action="Dodaj"
-               class="przycisk-dodaj">
-                <i class="fa-solid fa-plus"></i>
-                Dodaj nowe ogłoszenie
-            </a>
-        </div>
+        @if (User.IsInRole("Administrator"))
+        {
+            <div class="przyciski-formularza">
+                <a asp-controller="Ogloszenia"
+                   asp-action="Dodaj"
+                   class="przycisk-dodaj">
+                    <i class="fa-solid fa-plus"></i>
+                    Dodaj nowe ogłoszenie
+                </a>
+            </div>
+        }
 
         @if (!Model.Any())
         {
@@ -44,7 +47,11 @@
                             <th>ID</th>
                             <th>Tytuł</th>
                             <th>Treść</th>
-                            <th>Akcje</th>
+
+                            @if (User.IsInRole("Administrator"))
+                            {
+                                <th>Akcje</th>
+                            }
                         </tr>
                     </thead>
 
@@ -62,32 +69,35 @@
                                     @ogloszenie.Tresc
                                 </td>
 
-                                <td>
-                                    <div class="akcje-wiadomosci">
-                                        <a asp-controller="Ogloszenia"
-                                           asp-action="Edytuj"
-                                           asp-route-id="@ogloszenie.Id"
-                                           class="przycisk-edytuj">
-                                            <i class="fa-solid fa-pen"></i>
-                                            Edytuj
-                                        </a>
+                                @if (User.IsInRole("Administrator"))
+                                {
+                                    <td>
+                                        <div class="akcje-wiadomosci">
+                                            <a asp-controller="Ogloszenia"
+                                               asp-action="Edytuj"
+                                               asp-route-id="@ogloszenie.Id"
+                                               class="przycisk-edytuj">
+                                                <i class="fa-solid fa-pen"></i>
+                                                Edytuj
+                                            </a>
 
-                                        <form asp-controller="Ogloszenia"
-                                              asp-action="Usun"
-                                              asp-route-id="@ogloszenie.Id"
-                                              method="post">
+                                            <form asp-controller="Ogloszenia"
+                                                  asp-action="Usun"
+                                                  asp-route-id="@ogloszenie.Id"
+                                                  method="post">
 
-                                            @Html.AntiForgeryToken()
+                                                @Html.AntiForgeryToken()
 
-                                            <button type="submit"
-                                                    class="przycisk-usun"
-                                                    onclick="return confirm('Czy na pewno chcesz usunąć to ogłoszenie?')">
-                                                <i class="fa-solid fa-trash"></i>
-                                                Usuń
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
+                                                <button type="submit"
+                                                        class="przycisk-usun"
+                                                        onclick="return confirm('Czy na pewno chcesz usunąć to ogłoszenie?')">
+                                                    <i class="fa-solid fa-trash"></i>
+                                                    Usuń
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                }
                             </tr>
                         }
                     </tbody>
