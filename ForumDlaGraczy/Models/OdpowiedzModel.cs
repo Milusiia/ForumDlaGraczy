@@ -1,8 +1,9 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ForumDlaGraczy.Models;
 
-public class Odpowiedz
+public class OdpowiedzModel
 {
     public int Id { get; set; }
 
@@ -13,9 +14,12 @@ public class Odpowiedz
 
     // Kto napisał
     public string UzytkownikAplikacjiId { get; set; } = "";
-    public virtual UzytkownikAplikacji? Autor { get; set; }
+    public virtual UzytkownikAplikacjiModel? Autor { get; set; }
 
     // W jakim wątku
     public int WatekId { get; set; }
-    public virtual Watek? Temat { get; set; }
+    [ForeignKey("WatekId")]
+    public virtual WatekModel? Temat { get; set; }
+
+    public virtual ICollection<ZalacznikModel> Zalaczniki { get; set; } = new List<ZalacznikModel>();
 }

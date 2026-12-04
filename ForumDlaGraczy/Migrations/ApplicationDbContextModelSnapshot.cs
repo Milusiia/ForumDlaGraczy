@@ -44,7 +44,7 @@ namespace ForumDlaGraczy.Migrations
                     b.ToTable("Kategorie");
                 });
 
-            modelBuilder.Entity("ForumDlaGraczy.Models.Odpowiedz", b =>
+            modelBuilder.Entity("ForumDlaGraczy.Models.OdpowiedzModel", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -123,7 +123,54 @@ namespace ForumDlaGraczy.Migrations
                     b.ToTable("Podfora");
                 });
 
-            modelBuilder.Entity("ForumDlaGraczy.Models.UzytkownikAplikacji", b =>
+            modelBuilder.Entity("ForumDlaGraczy.Models.PrywatnaWiadomoscModel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("CzyPrzeczytana")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("DataWyslania")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("NadawcaId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("OdbiorcaId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Temat")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Tresc")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<bool>("UsunietaPrzezNadawce")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("UsunietaPrzezOdbiorce")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NadawcaId");
+
+                    b.HasIndex("OdbiorcaId");
+
+                    b.ToTable("PrywatneWiadomosci");
+                });
+
+            modelBuilder.Entity("ForumDlaGraczy.Models.UzytkownikAplikacjiModel", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("nvarchar(450)");
@@ -201,7 +248,7 @@ namespace ForumDlaGraczy.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
-            modelBuilder.Entity("ForumDlaGraczy.Models.Watek", b =>
+            modelBuilder.Entity("ForumDlaGraczy.Models.WatekModel", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -237,6 +284,36 @@ namespace ForumDlaGraczy.Migrations
                     b.HasIndex("UzytkownikAplikacjiId");
 
                     b.ToTable("Topics");
+                });
+
+            modelBuilder.Entity("ForumDlaGraczy.Models.ZalacznikModel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("NazwaPliku")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<int>("OdpowiedzId")
+                        .HasColumnType("int");
+
+                    b.Property<long>("RozmiarBajty")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("SciezkaPliku")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OdpowiedzId");
+
+                    b.ToTable("Zalaczniki");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -372,15 +449,15 @@ namespace ForumDlaGraczy.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("ForumDlaGraczy.Models.Odpowiedz", b =>
+            modelBuilder.Entity("ForumDlaGraczy.Models.OdpowiedzModel", b =>
                 {
-                    b.HasOne("ForumDlaGraczy.Models.UzytkownikAplikacji", "Autor")
+                    b.HasOne("ForumDlaGraczy.Models.UzytkownikAplikacjiModel", "Autor")
                         .WithMany("Posty")
                         .HasForeignKey("UzytkownikAplikacjiId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("ForumDlaGraczy.Models.Watek", "Temat")
+                    b.HasOne("ForumDlaGraczy.Models.WatekModel", "Temat")
                         .WithMany("Posty")
                         .HasForeignKey("WatekId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -391,7 +468,26 @@ namespace ForumDlaGraczy.Migrations
                     b.Navigation("Temat");
                 });
 
-            modelBuilder.Entity("ForumDlaGraczy.Models.Watek", b =>
+            modelBuilder.Entity("ForumDlaGraczy.Models.PrywatnaWiadomoscModel", b =>
+                {
+                    b.HasOne("ForumDlaGraczy.Models.UzytkownikAplikacjiModel", "Nadawca")
+                        .WithMany()
+                        .HasForeignKey("NadawcaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ForumDlaGraczy.Models.UzytkownikAplikacjiModel", "Odbiorca")
+                        .WithMany()
+                        .HasForeignKey("OdbiorcaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Nadawca");
+
+                    b.Navigation("Odbiorca");
+                });
+
+            modelBuilder.Entity("ForumDlaGraczy.Models.WatekModel", b =>
                 {
                     b.HasOne("ForumDlaGraczy.Models.PodforumModel", "Podforum")
                         .WithMany()
@@ -399,7 +495,7 @@ namespace ForumDlaGraczy.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("ForumDlaGraczy.Models.UzytkownikAplikacji", "Autor")
+                    b.HasOne("ForumDlaGraczy.Models.UzytkownikAplikacjiModel", "Autor")
                         .WithMany("Watki")
                         .HasForeignKey("UzytkownikAplikacjiId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -408,6 +504,17 @@ namespace ForumDlaGraczy.Migrations
                     b.Navigation("Autor");
 
                     b.Navigation("Podforum");
+                });
+
+            modelBuilder.Entity("ForumDlaGraczy.Models.ZalacznikModel", b =>
+                {
+                    b.HasOne("ForumDlaGraczy.Models.OdpowiedzModel", "Odpowiedz")
+                        .WithMany("Zalaczniki")
+                        .HasForeignKey("OdpowiedzId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Odpowiedz");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -421,7 +528,7 @@ namespace ForumDlaGraczy.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
                 {
-                    b.HasOne("ForumDlaGraczy.Models.UzytkownikAplikacji", null)
+                    b.HasOne("ForumDlaGraczy.Models.UzytkownikAplikacjiModel", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -430,7 +537,7 @@ namespace ForumDlaGraczy.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
                 {
-                    b.HasOne("ForumDlaGraczy.Models.UzytkownikAplikacji", null)
+                    b.HasOne("ForumDlaGraczy.Models.UzytkownikAplikacjiModel", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -445,7 +552,7 @@ namespace ForumDlaGraczy.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("ForumDlaGraczy.Models.UzytkownikAplikacji", null)
+                    b.HasOne("ForumDlaGraczy.Models.UzytkownikAplikacjiModel", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -454,21 +561,26 @@ namespace ForumDlaGraczy.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
                 {
-                    b.HasOne("ForumDlaGraczy.Models.UzytkownikAplikacji", null)
+                    b.HasOne("ForumDlaGraczy.Models.UzytkownikAplikacjiModel", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("ForumDlaGraczy.Models.UzytkownikAplikacji", b =>
+            modelBuilder.Entity("ForumDlaGraczy.Models.OdpowiedzModel", b =>
+                {
+                    b.Navigation("Zalaczniki");
+                });
+
+            modelBuilder.Entity("ForumDlaGraczy.Models.UzytkownikAplikacjiModel", b =>
                 {
                     b.Navigation("Posty");
 
                     b.Navigation("Watki");
                 });
 
-            modelBuilder.Entity("ForumDlaGraczy.Models.Watek", b =>
+            modelBuilder.Entity("ForumDlaGraczy.Models.WatekModel", b =>
                 {
                     b.Navigation("Posty");
                 });

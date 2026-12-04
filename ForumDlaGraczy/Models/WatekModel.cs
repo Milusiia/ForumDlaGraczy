@@ -1,8 +1,8 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace ForumDlaGraczy.Models;
 
-public class Watek
+public class WatekModel
 {
     public int Id { get; set; }
 
@@ -16,12 +16,12 @@ public class Watek
 
     // Kto założył wątek
     public string UzytkownikAplikacjiId { get; set; } = "";
-    public virtual UzytkownikAplikacji? Autor { get; set; }
+    public virtual UzytkownikAplikacjiModel? Autor { get; set; }
 
     // Do jakiego podforum należy
     public int PodforumId { get; set; }
     public virtual PodforumModel? Podforum { get; set; }
 
     // Lista odpowiedzi w wątku
-    public virtual ICollection<Odpowiedz> Posty { get; set; } = new List<Odpowiedz>();
+    public virtual ICollection<OdpowiedzModel> Posty { get; set; } = new List<OdpowiedzModel>();
 }
