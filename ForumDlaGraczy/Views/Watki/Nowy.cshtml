@@ -1,0 +1,53 @@
+@model ForumDlaGraczy.Models.ViewModels.NowyWatekViewModel
+@using ForumDlaGraczy.Helpers
+
+@{
+    ViewData["Title"] = "Nowy wątek";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-7">
+        <h2 class="text-white mb-3">Nowy wątek @(ViewBag.PodforumNazwa != null ? $"w {ViewBag.PodforumNazwa}" : "")</h2>
+
+        <form asp-controller="Watki" asp-action="Nowy" method="post">
+            <input type="hidden" asp-for="PodforumId" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Tytul" class="form-label text-white"></label>
+                <input asp-for="Tytul" class="form-control" />
+                <span asp-validation-for="Tytul" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Tresc" class="form-label text-white"></label>
+                <div class="mb-2 d-flex flex-wrap gap-1">
+                    @foreach (var (kod, emoji) in EmotikonyHelper.Zestaw)
+                    {
+                        <button type="button" class="btn btn-sm btn-outline-secondary"
+                                onclick="wstawEmotke('poleTresci', '@kod')" title="@kod">@emoji</button>
+                    }
+                </div>
+                <textarea id="poleTresci" asp-for="Tresc" rows="5" class="form-control kolor-domyslny"></textarea>
+                <span asp-validation-for="Tresc" class="text-danger"></span>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Utwórz wątek</button>
+                <a asp-controller="Watki" asp-action="Lista" asp-route-podforumId="@Model.PodforumId" class="btn btn-secondary">Anuluj</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function wstawEmotke(idPola, kod) {
+            const pole = document.getElementById(idPola);
+            if (!pole) return;
+            pole.value += (pole.value && !pole.value.endsWith(' ') ? ' ' : '') + kod + ' ';
+            pole.focus();
+        }
+    </script>
+}

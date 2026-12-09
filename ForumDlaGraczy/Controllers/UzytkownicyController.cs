@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
@@ -9,10 +9,10 @@ namespace ForumDlaGraczy.Controllers
     [Authorize(Roles = "Administrator")]
     public class UzytkownicyController : Controller
     {
-        private readonly UserManager<UzytkownikAplikacji> _userManager;
+        private readonly UserManager<UzytkownikAplikacjiModel> _userManager;
 
         public UzytkownicyController(
-            UserManager<UzytkownikAplikacji> userManager)
+            UserManager<UzytkownikAplikacjiModel> userManager)
         {
             _userManager = userManager;
         }

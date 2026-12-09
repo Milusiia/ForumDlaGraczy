@@ -106,6 +106,12 @@ namespace ForumDlaGraczy.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("CzyAnonimowiMogaOgladac")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("CzyAnonimowiMogaPisac")
+                        .HasColumnType("bit");
+
                     b.Property<int>("KategoriaForumId")
                         .HasColumnType("int");
 

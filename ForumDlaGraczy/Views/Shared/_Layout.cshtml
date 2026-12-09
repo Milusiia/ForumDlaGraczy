@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pl">
 <head>
     <meta charset="utf-8"/>
@@ -26,6 +26,9 @@
             </a>
         </div>
         <div class="Ogłoszenia">
+            <a asp-controller="Watki" asp-action="Index" class="text-white text-decoration-none">Fora</a>
+        </div>
+        <div class="Ogłoszenia">
             Ogłoszenia
         </div>
         <div class="Turnieje">
@@ -37,7 +40,9 @@
     </div>
 
     <div class="wyszukiwanie">
-        <input type="text" class="pole-wyszukiwania" placeholder="Szukaj gry, turnieju...">
+        <form asp-controller="Szukaj" asp-action="Index" method="get" class="w-100">
+            <input type="text" name="q" class="pole-wyszukiwania" placeholder="Szukaj w wiadomościach...">
+        </form>
     </div>
     
     <div class="sekcja_menu">
@@ -47,7 +52,7 @@
     
     @if (User.Identity?.IsAuthenticated == true)
         {
-            <span class="text-white">Cześć, <strong>@User.Identity.Name</strong>!</span>
+            <span class="text-white">Cześć, <a asp-controller="Profil" asp-action="Index" class="text-white text-decoration-underline"><strong>@User.Identity.Name</strong></a>!</span>
 
             <form asp-controller="Konto" asp-action="Wyloguj" method="post" class="d-inline">
                 <button type="submit" class="Logowanie">Wyloguj</button>
