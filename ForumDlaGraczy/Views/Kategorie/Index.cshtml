@@ -19,14 +19,17 @@
             </div>
         }
 
-        <div class="przyciski-formularza">
-            <a asp-controller="Kategorie"
-               asp-action="Dodaj"
-               class="przycisk-dodaj">
-                <i class="fa-solid fa-plus"></i>
-                Dodaj nową kategorię
-            </a>
-        </div>
+        @if (User.IsInRole("Administrator"))
+        {
+            <div class="przyciski-formularza">
+                <a asp-controller="Kategorie"
+                   asp-action="Dodaj"
+                   class="przycisk-dodaj">
+                    <i class="fa-solid fa-plus"></i>
+                    Dodaj nową kategorię
+                </a>
+            </div>
+        }
 
         @if (!Model.Any())
         {
@@ -44,7 +47,11 @@
                             <th>ID</th>
                             <th>Nazwa kategorii</th>
                             <th>Opis kategorii</th>
-                            <th>Akcje</th>
+
+                            @if (User.IsInRole("Administrator"))
+                            {
+                                <th>Akcje</th>
+                            }
                         </tr>
                     </thead>
 
@@ -62,32 +69,35 @@
                                     @kategoria.Opis
                                 </td>
 
-                                <td>
-                                    <div class="akcje-wiadomosci">
-                                        <a asp-controller="Kategorie"
-                                           asp-action="Edytuj"
-                                           asp-route-id="@kategoria.Id"
-                                           class="przycisk-edytuj">
-                                            <i class="fa-solid fa-pen"></i>
-                                            Edytuj
-                                        </a>
+                                @if (User.IsInRole("Administrator"))
+                                {
+                                    <td>
+                                        <div class="akcje-wiadomosci">
+                                            <a asp-controller="Kategorie"
+                                               asp-action="Edytuj"
+                                               asp-route-id="@kategoria.Id"
+                                               class="przycisk-edytuj">
+                                                <i class="fa-solid fa-pen"></i>
+                                                Edytuj
+                                            </a>
 
-                                        <form asp-controller="Kategorie"
-                                              asp-action="Usun"
-                                              asp-route-id="@kategoria.Id"
-                                              method="post">
+                                            <form asp-controller="Kategorie"
+                                                  asp-action="Usun"
+                                                  asp-route-id="@kategoria.Id"
+                                                  method="post">
 
-                                            @Html.AntiForgeryToken()
+                                                @Html.AntiForgeryToken()
 
-                                            <button type="submit"
-                                                    class="przycisk-usun"
-                                                    onclick="return confirm('Czy na pewno chcesz usunąć tę kategorię?')">
-                                                <i class="fa-solid fa-trash"></i>
-                                                Usuń
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
+                                                <button type="submit"
+                                                        class="przycisk-usun"
+                                                        onclick="return confirm('Czy na pewno chcesz usunąć tę kategorię?')">
+                                                    <i class="fa-solid fa-trash"></i>
+                                                    Usuń
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                }
                             </tr>
                         }
                     </tbody>

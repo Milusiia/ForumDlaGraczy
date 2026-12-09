@@ -1,52 +1,31 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using ForumDlaGraczy.Data;
 using ForumDlaGraczy.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace ForumDlaGraczy.Controllers
 {
     public class KategorieController : Controller
     {
-        // Przykładowa lista kategorii
-        private static List<KategoriaForumModel> kategorie = new List<KategoriaForumModel>
+        private readonly ApplicationDbContext _context;
+
+        public KategorieController(ApplicationDbContext context)
         {
-            new KategoriaForumModel
-            {
-                Id = 1,
-                Nazwa = "Gry komputerowe",
-                Opis = "Dyskusje o grach komputerowych."
-            },
-
-            new KategoriaForumModel
-            {
-                Id = 2,
-                Nazwa = "Gry multiplayer",
-                Opis = "Rozmowy o grach wieloosobowych."
-            },
-
-            new KategoriaForumModel
-            {
-                Id = 3,
-                Nazwa = "Konsole",
-                Opis = "Dyskusje o konsolach."
-            },
-
-            new KategoriaForumModel
-            {
-                Id = 4,
-                Nazwa = "Sprzęt gamingowy",
-                Opis = "Rozmowy o sprzęcie dla graczy."
-            }
-        };
-
-        private static int nastepneId = 5;
+            _context = context;
+        }
 
         // Wyświetlenie listy kategorii
         [HttpGet]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
+            var kategorie = await _context.Kategorie.ToListAsync();
+
             return View(kategorie);
         }
 
         // Formularz dodawania kategorii
+        [Authorize(Roles = "Administrator")]
         [HttpGet]
         public IActionResult Dodaj()
         {
@@ -54,17 +33,19 @@ namespace ForumDlaGraczy.Controllers
         }
 
         // Obsługa formularza dodawania kategorii
+        [Authorize(Roles = "Administrator")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Dodaj(KategoriaForumModel model)
+        public async Task<IActionResult> Dodaj(KategoriaForumModel model)
         {
             if (!ModelState.IsValid)
             {
                 return View(model);
             }
 
-            model.Id = nastepneId++;
-            kategorie.Add(model);
+            _context.Kategorie.Add(model);
+
+            await _context.SaveChangesAsync();
 
             TempData["Komunikat"] = "Kategoria została dodana!";
 
@@ -72,10 +53,11 @@ namespace ForumDlaGraczy.Controllers
         }
 
         // Formularz edycji kategorii
+        [Authorize(Roles = "Administrator")]
         [HttpGet]
-        public IActionResult Edytuj(int id)
+        public async Task<IActionResult> Edytuj(int id)
         {
-            var kategoria = kategorie.FirstOrDefault(k => k.Id == id);
+            var kategoria = await _context.Kategorie.FindAsync(id);
 
             if (kategoria == null)
             {
@@ -86,16 +68,17 @@ namespace ForumDlaGraczy.Controllers
         }
 
         // Obsługa formularza edycji kategorii
+        [Authorize(Roles = "Administrator")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Edytuj(KategoriaForumModel model)
+        public async Task<IActionResult> Edytuj(KategoriaForumModel model)
         {
             if (!ModelState.IsValid)
             {
                 return View(model);
             }
 
-            var kategoria = kategorie.FirstOrDefault(k => k.Id == model.Id);
+            var kategoria = await _context.Kategorie.FindAsync(model.Id);
 
             if (kategoria == null)
             {
@@ -105,22 +88,39 @@ namespace ForumDlaGraczy.Controllers
             kategoria.Nazwa = model.Nazwa;
             kategoria.Opis = model.Opis;
 
+            await _context.SaveChangesAsync();
+
             TempData["Komunikat"] = "Kategoria została zmieniona!";
 
             return RedirectToAction("Index");
         }
 
         // Usuwanie kategorii
+        [Authorize(Roles = "Administrator")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Usun(int id)
+        public async Task<IActionResult> Usun(int id)
         {
-            var kategoria = kategorie.FirstOrDefault(k => k.Id == id);
+            var kategoria = await _context.Kategorie.FindAsync(id);
 
             if (kategoria != null)
             {
-                kategorie.Remove(kategoria);
-                TempData["Komunikat"] = "Kategoria została usunięta!";
+                bool maPodfora = await _context.Podfora
+                    .AnyAsync(p => p.KategoriaForumId == id);
+
+                if (maPodfora)
+                {
+                    TempData["Komunikat"] =
+                        "Nie można usunąć kategorii, ponieważ są do niej przypisane podfora!";
+                }
+                else
+                {
+                    _context.Kategorie.Remove(kategoria);
+
+                    await _context.SaveChangesAsync();
+
+                    TempData["Komunikat"] = "Kategoria została usunięta!";
+                }
             }
 
             return RedirectToAction("Index");

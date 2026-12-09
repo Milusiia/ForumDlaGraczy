@@ -1,145 +1,117 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using ForumDlaGraczy.Data;
 using ForumDlaGraczy.Models;
 
 namespace ForumDlaGraczy.Controllers
 {
     public class AdministracjaTresciController : Controller
     {
-        // Przykładowa lista wątków
-        private static List<WatekAdministracyjnyModel> watki =
-            new List<WatekAdministracyjnyModel>
+        private readonly ApplicationDbContext _context;
+
+        public AdministracjaTresciController(ApplicationDbContext context)
         {
-            new WatekAdministracyjnyModel
-            {
-                Id = 1,
-                Tytul = "Jaką grę RPG polecacie?",
-                Autor = "Gracz123",
-                Podforum = "Gry RPG",
-                DataUtworzenia = DateTime.Now.AddDays(-5),
-                LiczbaOdslon = 25,
-                CzyPrzypiety = false
-            },
-
-            new WatekAdministracyjnyModel
-            {
-                Id = 2,
-                Tytul = "Problem z Minecraftem",
-                Autor = "GamingMaster",
-                Podforum = "Minecraft",
-                DataUtworzenia = DateTime.Now.AddDays(-3),
-                LiczbaOdslon = 48,
-                CzyPrzypiety = true
-            },
-
-            new WatekAdministracyjnyModel
-            {
-                Id = 3,
-                Tytul = "Jaki sprzęt gamingowy wybrać?",
-                Autor = "ProPlayer",
-                Podforum = "Sprzęt gamingowy",
-                DataUtworzenia = DateTime.Now.AddDays(-1),
-                LiczbaOdslon = 17,
-                CzyPrzypiety = false
-            }
-        };
-
-        // Przykładowe wiadomości
-        private static List<WiadomoscAdministracyjnaModel> wiadomosci =
-            new List<WiadomoscAdministracyjnaModel>
-        {
-            new WiadomoscAdministracyjnaModel
-            {
-                Id = 1,
-                WatekId = 1,
-                TytulWatku = "Jaką grę RPG polecacie?",
-                Autor = "GamingMaster",
-                Tresc = "Polecam Wiedźmina 3. To naprawdę świetna gra!",
-                DataUtworzenia = DateTime.Now.AddDays(-4)
-            },
-
-            new WiadomoscAdministracyjnaModel
-            {
-                Id = 2,
-                WatekId = 1,
-                TytulWatku = "Jaką grę RPG polecacie?",
-                Autor = "ProPlayer",
-                Tresc = "Możesz też spróbować Skyrima.",
-                DataUtworzenia = DateTime.Now.AddDays(-3)
-            },
-
-            new WiadomoscAdministracyjnaModel
-            {
-                Id = 3,
-                WatekId = 2,
-                TytulWatku = "Problem z Minecraftem",
-                Autor = "Gracz123",
-                Tresc = "Mam problem z uruchomieniem gry.",
-                DataUtworzenia = DateTime.Now.AddDays(-2)
-            },
-
-            new WiadomoscAdministracyjnaModel
-            {
-                Id = 4,
-                WatekId = 2,
-                TytulWatku = "Problem z Minecraftem",
-                Autor = "GamingMaster",
-                Tresc = "Spróbuj zaktualizować sterowniki.",
-                DataUtworzenia = DateTime.Now.AddDays(-1)
-            }
-        };
+            _context = context;
+        }
 
         // Wyświetlenie listy wszystkich wątków
         [HttpGet]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            foreach (var watek in watki)
-            {
-                watek.LiczbaOdpowiedzi =
-                    wiadomosci.Count(w => w.WatekId == watek.Id);
-            }
+            var watki = await _context.Topics
+                .Include(w => w.Autor)
+                .Include(w => w.Podforum)
+                .Select(w => new WatekAdministracyjnyModel
+                {
+                    Id = w.Id,
+                    Tytul = w.Tytul,
+                    Autor = w.Autor != null ? w.Autor.UserName : "",
+                    Podforum = w.Podforum != null ? w.Podforum.Nazwa : "",
+                    DataUtworzenia = w.DataUtworzenia,
+                    LiczbaOdslon = w.LiczbaOdslon,
+                    CzyPrzypiety = w.CzyPrzypiety,
+                    LiczbaOdpowiedzi = w.Posty.Count()
+                })
+                .OrderByDescending(w => w.DataUtworzenia)
+                .ToListAsync();
 
-            return View(watki.OrderByDescending(w => w.DataUtworzenia).ToList());
+            return View(watki);
         }
 
-        // Wyświetlenie wiadomości w wybranym wątku
+        // Wyświetlenie odpowiedzi w wybranym wątku
         [HttpGet]
-        public IActionResult Wiadomosci(int id)
+        public async Task<IActionResult> Wiadomosci(int id)
         {
-            var watek = watki.FirstOrDefault(w => w.Id == id);
+            var watek = await _context.Topics
+                .Include(w => w.Autor)
+                .Include(w => w.Podforum)
+                .FirstOrDefaultAsync(w => w.Id == id);
 
             if (watek == null)
             {
                 return NotFound();
             }
 
-            ViewBag.Watek = watek;
+            ViewBag.Watek = new WatekAdministracyjnyModel
+            {
+                Id = watek.Id,
+                Tytul = watek.Tytul,
+                Autor = watek.Autor?.UserName ?? "",
+                Podforum = watek.Podforum?.Nazwa ?? "",
+                DataUtworzenia = watek.DataUtworzenia,
+                LiczbaOdslon = watek.LiczbaOdslon,
+                CzyPrzypiety = watek.CzyPrzypiety
+            };
 
-            var listaWiadomosci = wiadomosci
-                .Where(w => w.WatekId == id)
-                .OrderBy(w => w.DataUtworzenia)
-                .ToList();
+            var wiadomosci = await _context.Posts
+                .Include(o => o.Autor)
+                .Where(o => o.WatekId == id)
+                .OrderBy(o => o.DataUtworzenia)
+                .Select(o => new WiadomoscAdministracyjnaModel
+                {
+                    Id = o.Id,
+                    WatekId = o.WatekId,
+                    TytulWatku = watek.Tytul,
+                    Autor = o.Autor != null ? o.Autor.UserName : "",
+                    Tresc = o.Tresc,
+                    DataUtworzenia = o.DataUtworzenia
+                })
+                .ToListAsync();
 
-            return View(listaWiadomosci);
+            return View(wiadomosci);
         }
 
-        // Formularz edycji wiadomości
+        // Formularz edycji odpowiedzi
         [HttpGet]
-        public IActionResult EdytujWiadomosc(int id)
+        public async Task<IActionResult> EdytujWiadomosc(int id)
         {
-            var wiadomosc = wiadomosci.FirstOrDefault(w => w.Id == id);
+            var wiadomosc = await _context.Posts
+                .Include(o => o.Temat)
+                .Include(o => o.Autor)
+                .FirstOrDefaultAsync(o => o.Id == id);
 
             if (wiadomosc == null)
             {
                 return NotFound();
             }
 
-            return View(wiadomosc);
+            var model = new WiadomoscAdministracyjnaModel
+            {
+                Id = wiadomosc.Id,
+                WatekId = wiadomosc.WatekId,
+                TytulWatku = wiadomosc.Temat?.Tytul ?? "",
+                Autor = wiadomosc.Autor?.UserName ?? "",
+                Tresc = wiadomosc.Tresc,
+                DataUtworzenia = wiadomosc.DataUtworzenia
+            };
+
+            return View(model);
         }
 
-        // Obsługa edycji wiadomości
+        // Obsługa edycji odpowiedzi
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult EdytujWiadomosc(
+        public async Task<IActionResult> EdytujWiadomosc(
             WiadomoscAdministracyjnaModel model)
         {
             if (!ModelState.IsValid)
@@ -147,7 +119,8 @@ namespace ForumDlaGraczy.Controllers
                 return View(model);
             }
 
-            var wiadomosc = wiadomosci.FirstOrDefault(w => w.Id == model.Id);
+            var wiadomosc = await _context.Posts
+                .FirstOrDefaultAsync(o => o.Id == model.Id);
 
             if (wiadomosc == null)
             {
@@ -156,6 +129,8 @@ namespace ForumDlaGraczy.Controllers
 
             wiadomosc.Tresc = model.Tresc;
 
+            await _context.SaveChangesAsync();
+
             TempData["Komunikat"] = "Wiadomość została zmieniona!";
 
             return RedirectToAction(
@@ -163,12 +138,13 @@ namespace ForumDlaGraczy.Controllers
                 new { id = wiadomosc.WatekId });
         }
 
-        // Usuwanie wiadomości
+        // Usuwanie odpowiedzi
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult UsunWiadomosc(int id)
+        public async Task<IActionResult> UsunWiadomosc(int id)
         {
-            var wiadomosc = wiadomosci.FirstOrDefault(w => w.Id == id);
+            var wiadomosc = await _context.Posts
+                .FirstOrDefaultAsync(o => o.Id == id);
 
             if (wiadomosc == null)
             {
@@ -177,7 +153,9 @@ namespace ForumDlaGraczy.Controllers
 
             int idWatku = wiadomosc.WatekId;
 
-            wiadomosci.Remove(wiadomosc);
+            _context.Posts.Remove(wiadomosc);
+
+            await _context.SaveChangesAsync();
 
             TempData["Komunikat"] = "Wiadomość została usunięta!";
 
