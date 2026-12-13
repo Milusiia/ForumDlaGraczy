@@ -8,38 +8,32 @@
 {
     <p>@ViewBag.Komunikat</p>
 }
+<form asp-controller="Moderatorzy" asp-action="Dodaj" method="post">
 
-        <form asp-controller="Moderatorzy" asp-action="Dodaj" method="post">
+    <div class="pole-formularza">
+        <label asp-for="UzytkownikId">Wybierz użytkownika</label>
 
-            <div class="pole-formularza">
-                <label asp-for="UzytkownikId">Wybierz użytkownika</label>
+        <select asp-for="UzytkownikId" asp-items="ViewBag.Uzytkownicy">
+            <option value="">-- Wybierz użytkownika --</option>
+        </select>
 
-                <select asp-for="UzytkownikId" asp-items="ViewBag.Uzytkownicy">
-                    <option value="">-- Wybierz użytkownika --</option>
-                </select>
-
-                <span asp-validation-for="UzytkownikId"></span>
-            </div>
-
-            <div class="pole-formularza">
-                <label asp-for="PodforumId">Wybierz podforum</label>
-
-                <select asp-for="PodforumId" asp-items="ViewBag.Podfora">
-                    <option value="">-- Wybierz podforum --</option>
-                </select>
-
-                <span asp-validation-for="PodforumId"></span>
-            </div>
-
-            <div class="przyciski-formularza">
-                <button type="submit" class="przycisk-dodaj">
-                    <i class="fa-solid fa-user-plus"></i>
-                    Przypisz moderatora
-                </button>
-            </div>
-
-        </form>
-
+        <span asp-validation-for="UzytkownikId"></span>
     </div>
 
-</div>
+    <div class="pole-formularza">
+        <label asp-for="PodforumId">Wybierz podforum</label>
+
+        <select asp-for="PodforumId" asp-items="ViewBag.Podfora">
+            <option value="">-- Wybierz podforum --</option>
+        </select>
+
+        <span asp-validation-for="PodforumId"></span>
+    </div>
+
+    <div class="przyciski-formularza">
+        <button type="submit" class="przycisk-dodaj">
+            <i class="fa-solid fa-user-plus"></i>
+            Przypisz moderatora
+        </button>
+    </div>
+</form>

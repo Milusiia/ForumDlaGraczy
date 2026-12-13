@@ -1,0 +1,69 @@
+@model IEnumerable<ForumDlaGraczy.Models.OdpowiedzModel>
+@using ForumDlaGraczy.Helpers
+
+@{
+    ViewData["Title"] = "Wyszukiwarka";
+    string? zapytanie = ViewBag.Zapytanie as string;
+    bool czySzukano = ViewBag.CzySzukano ?? false;
+}
+
+<div class="container mt-4">
+    <h2 class="text-white mb-4">Wyszukiwanie wiadomości</h2>
+
+    <form asp-controller="Szukaj" asp-action="Index" method="get" class="row g-2 mb-4">
+        <div class="col-md-4">
+            <input type="text" name="q" value="@zapytanie" class="form-control kolor-domyslny"
+                   placeholder="Słowo kluczowe, gra, temat..." />
+        </div>
+        <div class="col-md-3">
+            <select name="kategoriaId" asp-items="ViewBag.Kategorie" class="form-select kolor-domyslny">
+                <option value="">-- Wszystkie kategorie --</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="podforumId" asp-items="ViewBag.Podfora" class="form-select kolor-domyslny">
+                <option value="">-- Wszystkie fora / gry --</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary przycisk-domyslny w-100">Szukaj</button>
+        </div>
+    </form>
+
+    @if (czySzukano)
+    {
+        @if (!Model.Any())
+        {
+            <div class="alert alert-secondary">
+                Brak wyników dla podanych kryteriów.
+            </div>
+        }
+        else
+        {
+            <p class="text-secondary mb-3">Znaleziono wiadomości: <strong>@Model.Count()</strong></p>
+            @foreach (var post in Model)
+            {
+                <div class="card bg-dark text-white border-secondary mb-3">
+                    <div class="card-header border-secondary d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>@(post.Autor?.UserName ?? "Nieznany")</strong>
+                            <span class="text-secondary ms-2">w wątku:</span>
+                            <a asp-controller="Watki" asp-action="Szczegoly" asp-route-id="@post.WatekId"
+                               class="text-decoration-none" style="color: #00ffa3;">
+                                @(post.Temat?.Tytul ?? "Wątek")
+                            </a>
+                            @if (post.Temat?.Podforum != null)
+                            {
+                                <span class="badge bg-secondary ms-2">@post.Temat.Podforum.Nazwa</span>
+                            }
+                        </div>
+                        <small class="text-secondary">@post.DataUtworzenia.ToString("dd.MM.yyyy HH:mm")</small>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-0" style="white-space: pre-line;">@Html.Raw(EmotikonyHelper.Zamien(post.Tresc))</p>
+                    </div>
+                </div>
+            }
+        }
+    }
+</div>

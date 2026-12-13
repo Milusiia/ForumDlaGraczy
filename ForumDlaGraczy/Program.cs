@@ -28,7 +28,13 @@ builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-// Utworzenie roli i wspólnego konta administratora
+// Inicjalizacja bazy danymi demonstracyjnymi (migracje, role, konta, podfora, wątki)
+using (var scope = app.Services.CreateScope())
+{
+    await SeedData.InicjalizujAsync(scope.ServiceProvider);
+}
+
+// Utworzenie roli i wspólnego konta administratora z konfiguracji (jeśli podano)
 using (var scope = app.Services.CreateScope())
 {
     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
@@ -36,18 +42,15 @@ using (var scope = app.Services.CreateScope())
 
     string nazwaRoli = "Administrator";
 
-    // Sprawdzenie, czy rola już istnieje
     if (!await roleManager.RoleExistsAsync(nazwaRoli))
     {
         await roleManager.CreateAsync(new IdentityRole(nazwaRoli));
     }
 
-    // Dane konta pobierane z konfiguracji
     string? login = app.Configuration["AdminAccount:Username"];
     string? email = app.Configuration["AdminAccount:Email"];
     string? haslo = app.Configuration["AdminAccount:Password"];
 
-    // Utworzenie konta, jeśli jeszcze nie istnieje
     if (!string.IsNullOrWhiteSpace(login) &&
         !string.IsNullOrWhiteSpace(email) &&
         !string.IsNullOrWhiteSpace(haslo))
@@ -72,7 +75,6 @@ using (var scope = app.Services.CreateScope())
             }
         }
 
-        // Przypisanie roli administratora
         if (!await userManager.IsInRoleAsync(administrator, nazwaRoli))
         {
             await userManager.AddToRoleAsync(administrator, nazwaRoli);

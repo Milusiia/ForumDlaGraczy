@@ -1,0 +1,53 @@
+@model IEnumerable<ForumDlaGraczy.Models.WatekModel>
+
+@{
+    var podforum = ViewBag.Podforum as ForumDlaGraczy.Models.PodforumModel;
+    ViewData["Title"] = podforum?.Nazwa ?? "Wątki";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <a asp-controller="Watki" asp-action="Index" class="text-secondary text-decoration-none">&larr; Powrót do forów</a>
+            <h2 class="text-white mt-1 mb-0">@podforum?.Nazwa</h2>
+        </div>
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a asp-controller="Watki" asp-action="Nowy" asp-route-podforumId="@podforum?.Id" class="btn btn-primary">
+                + Nowy wątek
+            </a>
+        }
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-secondary">Brak wątków w tym podforum. Załóż pierwszy!</div>
+    }
+    else
+    {
+        <div class="list-group">
+            @foreach (var watek in Model)
+            {
+                <a asp-controller="Watki" asp-action="Szczegoly" asp-route-id="@watek.Id"
+                   class="list-group-item list-group-item-action bg-dark text-white border-secondary mb-2 rounded">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            @if (watek.CzyPrzypiety)
+                            {
+                                <span class="badge bg-warning text-dark me-2">Przypięty</span>
+                            }
+                            <strong>@watek.Tytul</strong>
+                        </div>
+                        <small class="text-secondary">
+                            Odpowiedzi: @watek.Posty.Count | Odsłon: @watek.LiczbaOdslon
+                        </small>
+                    </div>
+                    <small class="text-secondary">
+                        Autor: @(watek.Autor?.UserName ?? "Nieznany") &bull; @watek.DataUtworzenia.ToString("dd.MM.yyyy HH:mm")
+                    </small>
+                </a>
+            }
+        </div>
+    }
+</div>

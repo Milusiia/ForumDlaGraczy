@@ -1,0 +1,39 @@
+@model IEnumerable<ForumDlaGraczy.Models.KategoriaForumModel>
+
+@{
+    ViewData["Title"] = "Fora dyskusyjne";
+    var podfora = ViewBag.Podfora as List<ForumDlaGraczy.Models.PodforumModel> ?? new();
+}
+
+<div class="container mt-4">
+    <h2 class="text-white mb-4">Fora dyskusyjne</h2>
+
+    @foreach (var kategoria in Model)
+    {
+        <div class="card bg-dark text-white border-secondary mb-4">
+            <div class="card-header border-secondary">
+                <h4 class="mb-0">@kategoria.Nazwa</h4>
+                @if (!string.IsNullOrEmpty(kategoria.Opis))
+                {
+                    <small class="text-secondary">@kategoria.Opis</small>
+                }
+            </div>
+            <div class="list-group list-group-flush">
+                @foreach (var podforum in podfora.Where(p => p.KategoriaForumId == kategoria.Id))
+                {
+                    <a asp-controller="Watki" asp-action="Lista" asp-route-podforumId="@podforum.Id"
+                       class="list-group-item list-group-item-action bg-dark text-white border-secondary d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>@podforum.Nazwa</strong>
+                            @if (!string.IsNullOrEmpty(podforum.Opis))
+                            {
+                                <div class="text-secondary small">@podforum.Opis</div>
+                            }
+                        </div>
+                        <span class="badge bg-primary">Zobacz wątki &rarr;</span>
+                    </a>
+                }
+            </div>
+        </div>
+    }
+</div>

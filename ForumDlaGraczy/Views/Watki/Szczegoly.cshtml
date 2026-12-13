@@ -1,0 +1,107 @@
+@model ForumDlaGraczy.Models.WatekModel
+@using ForumDlaGraczy.Helpers
+
+@{
+    ViewData["Title"] = Model.Tytul;
+    int aktualnaStrona = ViewBag.AktualnaStrona ?? 1;
+    int liczbaStron = ViewBag.LiczbaStron ?? 1;
+}
+
+<div class="container mt-4">
+    <a asp-controller="Watki" asp-action="Lista" asp-route-podforumId="@Model.PodforumId"
+       class="text-secondary text-decoration-none">&larr; Powrót do @Model.Podforum?.Nazwa</a>
+
+    <div class="d-flex justify-content-between align-items-center mt-2 mb-4">
+        <h2 class="text-white mb-0">
+            @if (Model.CzyPrzypiety)
+            {
+                <span class="badge bg-warning text-dark me-2">Przypięty</span>
+            }
+            @Model.Tytul
+        </h2>
+        <small class="text-secondary">Odsłon: @Model.LiczbaOdslon</small>
+    </div>
+
+    @foreach (var post in Model.Posty)
+    {
+        <div class="card bg-dark text-white border-secondary mb-3">
+            <div class="card-header border-secondary d-flex justify-content-between">
+                <strong>@(post.Autor?.UserName ?? "Nieznany")</strong>
+                <small class="text-secondary">@post.DataUtworzenia.ToString("dd.MM.yyyy HH:mm")</small>
+            </div>
+            <div class="card-body">
+                <p class="mb-0" style="white-space: pre-line;">@Html.Raw(EmotikonyHelper.Zamien(post.Tresc))</p>
+            </div>
+        </div>
+    }
+
+    @if (liczbaStron > 1)
+    {
+        <nav class="d-flex justify-content-between align-items-center my-4">
+            @if (aktualnaStrona > 1)
+            {
+                <a asp-controller="Watki" asp-action="Szczegoly" asp-route-id="@Model.Id" asp-route-strona="@(aktualnaStrona - 1)"
+                   class="btn btn-outline-light btn-sm">&larr; Poprzednia</a>
+            }
+            else
+            {
+                <span></span>
+            }
+
+            <span class="text-secondary">Strona <strong>@aktualnaStrona</strong> z <strong>@liczbaStron</strong></span>
+
+            @if (aktualnaStrona < liczbaStron)
+            {
+                <a asp-controller="Watki" asp-action="Szczegoly" asp-route-id="@Model.Id" asp-route-strona="@(aktualnaStrona + 1)"
+                   class="btn btn-outline-light btn-sm">Następna &rarr;</a>
+            }
+            else
+            {
+                <span></span>
+            }
+        </nav>
+    }
+
+    <hr class="border-secondary my-4" />
+
+    @if (TempData["Blad"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Blad"]</div>
+    }
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <h4 class="text-white mb-3">Dodaj odpowiedź</h4>
+        <form asp-controller="Watki" asp-action="DodajOdpowiedz" method="post">
+            <input type="hidden" name="watekId" value="@Model.Id" />
+            <div class="mb-2 d-flex flex-wrap gap-1">
+                @foreach (var (kod, emoji) in EmotikonyHelper.Zestaw)
+                {
+                    <button type="button" class="btn btn-sm btn-outline-secondary"
+                            onclick="wstawEmotke('poleOdpowiedzi', '@kod')" title="@kod">@emoji</button>
+                }
+            </div>
+            <div class="mb-3">
+                <textarea id="poleOdpowiedzi" name="tresc" rows="4" class="form-control kolor-domyslny" placeholder="Napisz odpowiedź..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary przycisk-domyslny">Wyślij odpowiedź</button>
+        </form>
+    }
+    else
+    {
+        <p class="text-secondary">
+            <a asp-controller="Konto" asp-action="Logowanie">Zaloguj się</a>, aby odpowiedzieć w tym wątku.
+        </p>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function wstawEmotke(idPola, kod) {
+            const pole = document.getElementById(idPola);
+            if (!pole) return;
+            pole.value += (pole.value && !pole.value.endsWith(' ') ? ' ' : '') + kod + ' ';
+            pole.focus();
+        }
+    </script>
+}
