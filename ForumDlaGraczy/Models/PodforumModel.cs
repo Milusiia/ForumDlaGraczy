@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace ForumDlaGraczy.Models
 {
@@ -26,5 +26,8 @@ namespace ForumDlaGraczy.Models
 
         [Display(Name = "Anonimowi mogą publikować wiadomości")]
         public bool CzyAnonimowiMogaPisac { get; set; } = false;
+
+        [Display(Name = "Obrazek gry (nazwa pliku)")]
+        public string? ObrazekUrl { get; set; }
     }
 }

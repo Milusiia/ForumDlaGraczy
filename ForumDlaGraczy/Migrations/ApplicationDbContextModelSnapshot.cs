@@ -144,6 +144,9 @@ namespace ForumDlaGraczy.Migrations
                         .HasMaxLength(60)
                         .HasColumnType("nvarchar(60)");
 
+                    b.Property<string>("ObrazekUrl")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Opis")
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
