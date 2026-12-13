@@ -5,7 +5,6 @@
 }
 
 <div class="tabela-container tabela-szeroka">
-
     <div class="formularz-panel">
 
         <div class="formularz-naglowek">
@@ -39,11 +38,12 @@
                     @foreach (var zgloszenie in Model)
                     {
                         <tr>
-                            <td>@zgloszenie.WiadomoscId</td>
-                            <td>@zgloszenie.AutorZglaszajacy</td>
-                            <td>@zgloszenie.AutorWiadomosci</td>
-                            <td>@zgloszenie.TrescWiadomosci</td>
+                            <td>@zgloszenie.OdpowiedzId</td>
+                            <td>@(zgloszenie.Zglaszajacy?.UserName ?? "Nieznany")</td>
+                            <td>@(zgloszenie.Odpowiedz?.Autor?.UserName ?? "Nieznany")</td>
+                            <td>@(zgloszenie.Odpowiedz?.Tresc ?? "Brak treści")</td>
                             <td>@zgloszenie.Powod</td>
+
                             <td>
                                 @if (zgloszenie.Status == "Oczekujące")
                                 {
@@ -54,7 +54,7 @@
                                 else
                                 {
                                     <span class="status-sprawdzone">
-                                        Sprawdzone
+                                        Rozpatrzone
                                     </span>
                                 }
                             </td>
@@ -92,7 +92,8 @@
             <a asp-controller="PanelAdministracyjny"
                asp-action="Index"
                class="przycisk-dodaj">
-                <i class="fas fa-arrow-left"></i> Powrót do panelu administracyjnego
+                <i class="fas fa-arrow-left"></i>
+                Powrót do panelu administracyjnego
             </a>
         </div>
 

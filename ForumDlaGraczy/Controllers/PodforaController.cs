@@ -1,102 +1,79 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using ForumDlaGraczy.Data;
 using ForumDlaGraczy.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace ForumDlaGraczy.Controllers
 {
     public class PodforaController : Controller
     {
-        // Przykładowa lista podforów
-        private static List<PodforumModel> podfora = new List<PodforumModel>
+        private readonly ApplicationDbContext _context;
+
+        public PodforaController(ApplicationDbContext context)
         {
-            new PodforumModel
-{
-    Id = 1,
-    Nazwa = "Minecraft",
-    Opis = "Dyskusje o grze Minecraft.",
-    KategoriaForumId = 2,
-    CzyAnonimowiMogaOgladac = true,
-    CzyAnonimowiMogaPisac = false
-},
-
-new PodforumModel
-{
-    Id = 2,
-    Nazwa = "Counter-Strike 2",
-    Opis = "Rozmowy o Counter-Strike 2.",
-    KategoriaForumId = 2,
-    CzyAnonimowiMogaOgladac = true,
-    CzyAnonimowiMogaPisac = true
-},
-
-new PodforumModel
-{
-    Id = 3,
-    Nazwa = "PlayStation 5",
-    Opis = "Dyskusje o konsoli PlayStation.",
-    KategoriaForumId = 3,
-    CzyAnonimowiMogaOgladac = false,
-    CzyAnonimowiMogaPisac = false
-}
-        };
-
-        private static int nastepneId = 4;
-
-        private List<SelectListItem> PobierzKategorie()
-        {
-            return new List<SelectListItem>
-            {
-                new SelectListItem { Value = "1", Text = "Gry komputerowe" },
-                new SelectListItem { Value = "2", Text = "Gry multiplayer" },
-                new SelectListItem { Value = "3", Text = "Konsole" },
-                new SelectListItem { Value = "4", Text = "Sprzęt gamingowy" }
-            };
+            _context = context;
         }
 
-        private void PrzygotujNazwyKategorii()
+        // Pobieranie kategorii z bazy
+        private async Task PrzygotujKategorie()
         {
-            ViewBag.NazwyKategorii = new Dictionary<int, string>
+            var kategorie = await _context.Kategorie.ToListAsync();
+
+            ViewBag.Kategorie = kategorie.Select(k => new SelectListItem
             {
-                { 1, "Gry komputerowe" },
-                { 2, "Gry multiplayer" },
-                { 3, "Konsole" },
-                { 4, "Sprzęt gamingowy" }
-            };
+                Value = k.Id.ToString(),
+                Text = k.Nazwa
+            }).ToList();
+        }
+
+        // Pobieranie nazw kategorii do listy podforów
+        private async Task PrzygotujNazwyKategorii()
+        {
+            ViewBag.NazwyKategorii = await _context.Kategorie
+                .ToDictionaryAsync(k => k.Id, k => k.Nazwa);
         }
 
         // Wyświetlenie listy podforów
         [HttpGet]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            PrzygotujNazwyKategorii();
+            await PrzygotujNazwyKategorii();
+
+            var podfora = await _context.Podfora
+                .Include(p => p.KategoriaForum)
+                .ToListAsync();
 
             return View(podfora);
         }
 
         // Formularz dodawania podforum
+        [Authorize(Roles = "Administrator")]
         [HttpGet]
-        public IActionResult Dodaj()
+        public async Task<IActionResult> Dodaj()
         {
-            ViewBag.Kategorie = PobierzKategorie();
+            await PrzygotujKategorie();
 
             return View();
         }
 
         // Obsługa dodawania podforum
+        [Authorize(Roles = "Administrator")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Dodaj(PodforumModel model)
+        public async Task<IActionResult> Dodaj(PodforumModel model)
         {
-            ViewBag.Kategorie = PobierzKategorie();
+            await PrzygotujKategorie();
 
             if (!ModelState.IsValid)
             {
                 return View(model);
             }
 
-            model.Id = nastepneId++;
+            _context.Podfora.Add(model);
 
-            podfora.Add(model);
+            await _context.SaveChangesAsync();
 
             TempData["Komunikat"] = "Podforum zostało dodane!";
 
@@ -104,12 +81,13 @@ new PodforumModel
         }
 
         // Formularz edycji podforum
+        [Authorize(Roles = "Administrator")]
         [HttpGet]
-        public IActionResult Edytuj(int id)
+        public async Task<IActionResult> Edytuj(int id)
         {
-            ViewBag.Kategorie = PobierzKategorie();
+            await PrzygotujKategorie();
 
-            var podforum = podfora.FirstOrDefault(p => p.Id == id);
+            var podforum = await _context.Podfora.FindAsync(id);
 
             if (podforum == null)
             {
@@ -120,18 +98,19 @@ new PodforumModel
         }
 
         // Obsługa edycji podforum
+        [Authorize(Roles = "Administrator")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Edytuj(PodforumModel model)
+        public async Task<IActionResult> Edytuj(PodforumModel model)
         {
-            ViewBag.Kategorie = PobierzKategorie();
+            await PrzygotujKategorie();
 
             if (!ModelState.IsValid)
             {
                 return View(model);
             }
 
-            var podforum = podfora.FirstOrDefault(p => p.Id == model.Id);
+            var podforum = await _context.Podfora.FindAsync(model.Id);
 
             if (podforum == null)
             {
@@ -144,23 +123,39 @@ new PodforumModel
             podforum.CzyAnonimowiMogaOgladac = model.CzyAnonimowiMogaOgladac;
             podforum.CzyAnonimowiMogaPisac = model.CzyAnonimowiMogaPisac;
 
+            await _context.SaveChangesAsync();
+
             TempData["Komunikat"] = "Podforum zostało zmienione!";
 
             return RedirectToAction("Index");
         }
 
         // Usuwanie podforum
+        [Authorize(Roles = "Administrator")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Usun(int id)
+        public async Task<IActionResult> Usun(int id)
         {
-            var podforum = podfora.FirstOrDefault(p => p.Id == id);
+            var podforum = await _context.Podfora.FindAsync(id);
 
             if (podforum != null)
             {
-                podfora.Remove(podforum);
+                bool maWatki = await _context.Topics
+                    .AnyAsync(w => w.PodforumId == id);
 
-                TempData["Komunikat"] = "Podforum zostało usunięte!";
+                if (maWatki)
+                {
+                    TempData["Komunikat"] =
+                        "Nie można usunąć podforum, ponieważ zawiera wątki!";
+                }
+                else
+                {
+                    _context.Podfora.Remove(podforum);
+
+                    await _context.SaveChangesAsync();
+
+                    TempData["Komunikat"] = "Podforum zostało usunięte!";
+                }
             }
 
             return RedirectToAction("Index");

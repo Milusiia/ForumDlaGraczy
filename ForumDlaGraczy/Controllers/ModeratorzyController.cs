@@ -1,120 +1,98 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using ForumDlaGraczy.Data;
 using ForumDlaGraczy.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace ForumDlaGraczy.Controllers
 {
     public class ModeratorzyController : Controller
     {
-        // Przykładowi użytkownicy
-        private static Dictionary<int, string> uzytkownicy = new Dictionary<int, string>
+        private readonly ApplicationDbContext _context;
+
+        public ModeratorzyController(ApplicationDbContext context)
         {
-            { 1, "Gracz123" },
-            { 2, "GamingMaster" },
-            { 3, "ProPlayer" }
-        };
-
-        // Przykładowe podfora
-        private static Dictionary<int, string> podfora = new Dictionary<int, string>
-        {
-            { 1, "Minecraft" },
-            { 2, "Counter-Strike 2" },
-            { 3, "League of Legends" }
-        };
-
-        // Przykładowe przypisania moderatorów
-        private static List<PrzypisanieModeratoraModel> przypisania =
-            new List<PrzypisanieModeratoraModel>
-        {
-            new PrzypisanieModeratoraModel
-            {
-                Id = 1,
-                UzytkownikId = 1,
-                PodforumId = 1
-            },
-
-            new PrzypisanieModeratoraModel
-            {
-                Id = 2,
-                UzytkownikId = 2,
-                PodforumId = 2
-            }
-        };
-
-        private static int nastepneId = 3;
+            _context = context;
+        }
 
         // Przygotowanie list użytkowników i podforów
-        private void PrzygotujListy()
+        private async Task PrzygotujListy()
         {
-            ViewBag.Uzytkownicy = new List<SelectListItem>
-            {
-                new SelectListItem { Value = "1", Text = "Gracz123" },
-                new SelectListItem { Value = "2", Text = "GamingMaster" },
-                new SelectListItem { Value = "3", Text = "ProPlayer" }
-            };
+            ViewBag.Uzytkownicy = await _context.Users
+                .OrderBy(u => u.UserName)
+                .Select(u => new SelectListItem
+                {
+                    Value = u.Id,
+                    Text = u.UserName
+                })
+                .ToListAsync();
 
-            ViewBag.Podfora = new List<SelectListItem>
-            {
-                new SelectListItem { Value = "1", Text = "Minecraft" },
-                new SelectListItem { Value = "2", Text = "Counter-Strike 2" },
-                new SelectListItem { Value = "3", Text = "League of Legends" }
-            };
-
-            ViewBag.NazwyUzytkownikow = uzytkownicy;
-            ViewBag.NazwyPodforow = podfora;
+            ViewBag.Podfora = await _context.Podfora
+                .OrderBy(p => p.Nazwa)
+                .Select(p => new SelectListItem
+                {
+                    Value = p.Id.ToString(),
+                    Text = p.Nazwa
+                })
+                .ToListAsync();
         }
 
         // Wyświetlenie listy moderatorów
         [HttpGet]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            PrzygotujListy();
+            var przypisania = await _context.ModeratorzyPodforow
+                .Include(p => p.Uzytkownik)
+                .Include(p => p.Podforum)
+                .ToListAsync();
 
             return View(przypisania);
         }
 
         // Formularz przypisywania moderatora
+        [Authorize(Roles = "Administrator")]
         [HttpGet]
-        public IActionResult Dodaj()
+        public async Task<IActionResult> Dodaj()
         {
-            PrzygotujListy();
+            await PrzygotujListy();
 
             return View();
         }
 
         // Obsługa przypisywania moderatora
+        [Authorize(Roles = "Administrator")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Dodaj(PrzypisanieModeratoraModel model)
+        public async Task<IActionResult> Dodaj(PrzypisanieModeratoraModel model)
         {
-            PrzygotujListy();
+            await PrzygotujListy();
 
-            // Sprawdzenie, czy wybrany użytkownik istnieje
-            if (model.UzytkownikId.HasValue &&
-                !uzytkownicy.ContainsKey(model.UzytkownikId.Value))
+            var uzytkownik = await _context.Users
+                .FirstOrDefaultAsync(u => u.Id == model.UzytkownikId);
+
+            if (uzytkownik == null)
             {
                 ModelState.AddModelError("UzytkownikId", "Nieprawidłowy użytkownik.");
             }
 
-            // Sprawdzenie, czy wybrane podforum istnieje
-            if (model.PodforumId.HasValue &&
-                !podfora.ContainsKey(model.PodforumId.Value))
+            var podforum = await _context.Podfora
+                .FirstOrDefaultAsync(p => p.Id == model.PodforumId);
+
+            if (podforum == null)
             {
                 ModelState.AddModelError("PodforumId", "Nieprawidłowe podforum.");
             }
 
-            // Sprawdzenie, czy takie przypisanie już istnieje
-            if (model.UzytkownikId.HasValue && model.PodforumId.HasValue)
-            {
-                bool istnieje = przypisania.Any(p =>
+            bool istnieje = await _context.ModeratorzyPodforow
+                .AnyAsync(p =>
                     p.UzytkownikId == model.UzytkownikId &&
                     p.PodforumId == model.PodforumId);
 
-                if (istnieje)
-                {
-                    ModelState.AddModelError("",
-                        "Ten użytkownik jest już moderatorem tego podforum.");
-                }
+            if (istnieje)
+            {
+                ModelState.AddModelError("",
+                    "Ten użytkownik jest już moderatorem tego podforum.");
             }
 
             if (!ModelState.IsValid)
@@ -122,9 +100,15 @@ namespace ForumDlaGraczy.Controllers
                 return View(model);
             }
 
-            model.Id = nastepneId++;
+            var przypisanie = new ModeratorPodforumModel
+            {
+                UzytkownikId = model.UzytkownikId,
+                PodforumId = model.PodforumId ?? 0
+            };
 
-            przypisania.Add(model);
+            _context.ModeratorzyPodforow.Add(przypisanie);
+
+            await _context.SaveChangesAsync();
 
             TempData["Komunikat"] = "Moderator został przypisany do podforum!";
 
@@ -132,15 +116,19 @@ namespace ForumDlaGraczy.Controllers
         }
 
         // Odebranie uprawnień moderatora
+        [Authorize(Roles = "Administrator")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Usun(int id)
+        public async Task<IActionResult> Usun(int id)
         {
-            var przypisanie = przypisania.FirstOrDefault(p => p.Id == id);
+            var przypisanie = await _context.ModeratorzyPodforow
+                .FindAsync(id);
 
             if (przypisanie != null)
             {
-                przypisania.Remove(przypisanie);
+                _context.ModeratorzyPodforow.Remove(przypisanie);
+
+                await _context.SaveChangesAsync();
 
                 TempData["Komunikat"] = "Uprawnienia moderatora zostały odebrane!";
             }

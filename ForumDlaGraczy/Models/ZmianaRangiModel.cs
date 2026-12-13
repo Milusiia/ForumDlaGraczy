@@ -6,10 +6,10 @@ namespace ForumDlaGraczy.Models
     {
         [Required(ErrorMessage = "Wybierz użytkownika.")]
         [Display(Name = "Użytkownik")]
-        public int? UzytkownikId { get; set; }
-        
+        public string UzytkownikId { get; set; } = "";
+
         [Required(ErrorMessage = "Wybierz rangę.")]
         [Display(Name = "Nowa ranga")]
-        public string Ranga { get; set; } = "";
+        public int? Ranga { get; set; }
     }
 }

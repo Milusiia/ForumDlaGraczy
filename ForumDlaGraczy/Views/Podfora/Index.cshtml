@@ -23,12 +23,15 @@
         }
 
         <div class="przyciski-formularza">
-            <a asp-controller="Podfora"
-               asp-action="Dodaj"
-               class="przycisk-dodaj">
-                <i class="fa-solid fa-plus"></i>
-                Dodaj nowe podforum
-            </a>
+            @if (User.IsInRole("Administrator"))
+            {
+                <a asp-controller="Podfora"
+                   asp-action="Dodaj"
+                   class="przycisk-wiadomosci">
+                    <i class="fa-solid fa-plus"></i>
+                    Dodaj podforum
+                </a>
+            }
         </div>
 
         @if (!Model.Any())
@@ -50,7 +53,11 @@
                             <th>Kategoria</th>
                             <th>Anonimowi mogą przeglądać</th>
                             <th>Anonimowi mogą pisać</th>
-                            <th>Akcje</th>
+
+                            @if (User.IsInRole("Administrator"))
+                            {
+                                <th>Akcje</th>
+                            }
                         </tr>
                     </thead>
 
@@ -58,7 +65,6 @@
                         @foreach (var podforum in Model)
                         {
                             var idKategorii = podforum.KategoriaForumId ?? 0;
-
                             var nazwaKategorii = "Nieznana kategoria";
 
                             if (nazwyKategorii != null &&
@@ -102,32 +108,35 @@
                                     }
                                 </td>
 
-                                <td>
-                                    <div class="akcje-wiadomosci">
-                                        <a asp-controller="Podfora"
-                                           asp-action="Edytuj"
-                                           asp-route-id="@podforum.Id"
-                                           class="przycisk-edytuj">
-                                            <i class="fa-solid fa-pen"></i>
-                                            Edytuj
-                                        </a>
+                                @if (User.IsInRole("Administrator"))
+                                {
+                                    <td>
+                                        <div class="akcje-wiadomosci">
+                                            <a asp-controller="Podfora"
+                                               asp-action="Edytuj"
+                                               asp-route-id="@podforum.Id"
+                                               class="przycisk-edytuj">
+                                                <i class="fa-solid fa-pen"></i>
+                                                Edytuj
+                                            </a>
 
-                                        <form asp-controller="Podfora"
-                                              asp-action="Usun"
-                                              asp-route-id="@podforum.Id"
-                                              method="post">
+                                            <form asp-controller="Podfora"
+                                                  asp-action="Usun"
+                                                  asp-route-id="@podforum.Id"
+                                                  method="post">
 
-                                            @Html.AntiForgeryToken()
+                                                @Html.AntiForgeryToken()
 
-                                            <button type="submit"
-                                                    class="przycisk-usun"
-                                                    onclick="return confirm('Czy na pewno chcesz usunąć to podforum?')">
-                                                <i class="fa-solid fa-trash"></i>
-                                                Usuń
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
+                                                <button type="submit"
+                                                        class="przycisk-usun"
+                                                        onclick="return confirm('Czy na pewno chcesz usunąć to podforum?')">
+                                                    <i class="fa-solid fa-trash"></i>
+                                                    Usuń
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                }
                             </tr>
                         }
                     </tbody>
@@ -135,14 +144,17 @@
             </div>
         }
 
-        <div class="przyciski-formularza">
-            <a asp-controller="PanelAdministracyjny"
-               asp-action="Index"
-               class="przycisk-wiadomosci">
-                <i class="fa-solid fa-arrow-left"></i>
-                Powrót do panelu administracyjnego
-            </a>
-        </div>
+        @if (User.IsInRole("Administrator"))
+        {
+            <div class="przyciski-formularza">
+                <a asp-controller="PanelAdministracyjny"
+                   asp-action="Index"
+                   class="przycisk-wiadomosci">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Powrót do panelu administracyjnego
+                </a>
+            </div>
+        }
 
     </div>
 </div>

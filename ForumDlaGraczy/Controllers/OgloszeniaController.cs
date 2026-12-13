@@ -1,63 +1,50 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using ForumDlaGraczy.Data;
 using ForumDlaGraczy.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace ForumDlaGraczy.Controllers
 {
     public class OgloszeniaController : Controller
     {
-        // Przykładowa lista ogłoszeń
-        private static List<OgloszenieModel> ogloszenia = new List<OgloszenieModel>
+        private readonly ApplicationDbContext _context;
+
+        public OgloszeniaController(ApplicationDbContext context)
         {
-            new OgloszenieModel
-            {
-                Id = 1,
-                Tytul = "Turniej Counter-Strike 2!",
-                Tresc = "W sobotę organizujemy turniej. Zapraszamy wszystkich graczy!"
-            },
-
-            new OgloszenieModel
-            {
-                Id = 2,
-                Tytul = "Przerwa techniczna",
-                Tresc = "W niedzielę forum będzie niedostępne od godziny 22:00."
-            },
-
-            new OgloszenieModel
-            {
-                Id = 3,
-                Tytul = "Nowe podforum",
-                Tresc = "Zapraszamy do nowego podforum poświęconego Minecraftowi."
-            }
-        };
-
-        private static int nastepneId = 4;
+            _context = context;
+        }
 
         // Wyświetlenie listy ogłoszeń
         [HttpGet]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
+            var ogloszenia = await _context.Ogloszenia.ToListAsync();
+
             return View(ogloszenia);
         }
 
         // Formularz dodawania ogłoszenia
+        [Authorize(Roles = "Administrator")]
         [HttpGet]
         public IActionResult Dodaj()
         {
             return View();
         }
 
-        // Obsługa dodawania ogłoszenia
+        // Dodawanie ogłoszenia
+        [Authorize(Roles = "Administrator")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Dodaj(OgloszenieModel model)
+        public async Task<IActionResult> Dodaj(OgloszenieModel model)
         {
             if (!ModelState.IsValid)
             {
                 return View(model);
             }
 
-            model.Id = nastepneId++;
-            ogloszenia.Add(model);
+            _context.Ogloszenia.Add(model);
+            await _context.SaveChangesAsync();
 
             TempData["Komunikat"] = "Ogłoszenie zostało dodane!";
 
@@ -65,10 +52,11 @@ namespace ForumDlaGraczy.Controllers
         }
 
         // Formularz edycji ogłoszenia
+        [Authorize(Roles = "Administrator")]
         [HttpGet]
-        public IActionResult Edytuj(int id)
+        public async Task<IActionResult> Edytuj(int id)
         {
-            var ogloszenie = ogloszenia.FirstOrDefault(o => o.Id == id);
+            var ogloszenie = await _context.Ogloszenia.FindAsync(id);
 
             if (ogloszenie == null)
             {
@@ -78,17 +66,18 @@ namespace ForumDlaGraczy.Controllers
             return View(ogloszenie);
         }
 
-        // Obsługa edycji ogłoszenia
+        // Edycja ogłoszenia
+        [Authorize(Roles = "Administrator")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Edytuj(OgloszenieModel model)
+        public async Task<IActionResult> Edytuj(OgloszenieModel model)
         {
             if (!ModelState.IsValid)
             {
                 return View(model);
             }
 
-            var ogloszenie = ogloszenia.FirstOrDefault(o => o.Id == model.Id);
+            var ogloszenie = await _context.Ogloszenia.FindAsync(model.Id);
 
             if (ogloszenie == null)
             {
@@ -98,21 +87,25 @@ namespace ForumDlaGraczy.Controllers
             ogloszenie.Tytul = model.Tytul;
             ogloszenie.Tresc = model.Tresc;
 
+            await _context.SaveChangesAsync();
+
             TempData["Komunikat"] = "Ogłoszenie zostało zmienione!";
 
             return RedirectToAction("Index");
         }
 
         // Usuwanie ogłoszenia
+        [Authorize(Roles = "Administrator")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Usun(int id)
+        public async Task<IActionResult> Usun(int id)
         {
-            var ogloszenie = ogloszenia.FirstOrDefault(o => o.Id == id);
+            var ogloszenie = await _context.Ogloszenia.FindAsync(id);
 
             if (ogloszenie != null)
             {
-                ogloszenia.Remove(ogloszenie);
+                _context.Ogloszenia.Remove(ogloszenie);
+                await _context.SaveChangesAsync();
 
                 TempData["Komunikat"] = "Ogłoszenie zostało usunięte!";
             }

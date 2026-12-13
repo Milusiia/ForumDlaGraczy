@@ -1,26 +1,39 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using ForumDlaGraczy.Data;
 using ForumDlaGraczy.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace ForumDlaGraczy.Controllers
 {
+    [Authorize(Roles = "Administrator")]
     public class PrzypieciaWatkowController : Controller
     {
-        private List<SelectListItem> PobierzWatki()
+        private readonly ApplicationDbContext _context;
+
+        public PrzypieciaWatkowController(ApplicationDbContext context)
         {
-            return new List<SelectListItem>
-            {
-                new SelectListItem { Value = "1", Text = "Test1" },
-                new SelectListItem { Value = "2", Text = "Test2" },
-                new SelectListItem { Value = "3", Text = "Test3" }
-            };
+            _context = context;
         }
 
-        // formularz przypinania wątku
-        [HttpGet]
-        public IActionResult Edytuj()
+        // Pobieranie wątków z bazy
+        private async Task PrzygotujListeWatkow()
         {
-            ViewBag.Watki = PobierzWatki();
+            var watki = await _context.Topics.ToListAsync();
+
+            ViewBag.Watki = watki.Select(w => new SelectListItem
+            {
+                Value = w.Id.ToString(),
+                Text = w.Tytul
+            }).ToList();
+        }
+
+        // Formularz przypinania wątku
+        [HttpGet]
+        public async Task<IActionResult> Edytuj()
+        {
+            await PrzygotujListeWatkow();
 
             return View();
         }
@@ -28,25 +41,31 @@ namespace ForumDlaGraczy.Controllers
         // Obsługa formularza przypinania wątku
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Edytuj(PrzypiecieWatkuModel model)
+        public async Task<IActionResult> Edytuj(PrzypiecieWatkuModel model)
         {
-            ViewBag.Watki = PobierzWatki();
+            await PrzygotujListeWatkow();
 
             if (!ModelState.IsValid)
             {
                 return View(model);
             }
 
-            if (model.CzyPrzypiety)
+            var watek = await _context.Topics.FindAsync(model.WatekId);
+
+            if (watek == null)
             {
-                ViewBag.Komunikat = "Wątek został oznaczony do przypięcia!";
-            }
-            else
-            {
-                ViewBag.Komunikat = "Wątek został oznaczony do odpięcia!";
+                return NotFound();
             }
 
-            return View(model);
+            watek.CzyPrzypiety = model.CzyPrzypiety;
+
+            await _context.SaveChangesAsync();
+
+            TempData["Komunikat"] = model.CzyPrzypiety
+                ? "Wątek został przypięty!"
+                : "Wątek został odpięty!";
+
+            return RedirectToAction("Edytuj");
         }
     }
 }

@@ -1,14 +1,9 @@
-﻿@model IEnumerable<ForumDlaGraczy.Models.PrzypisanieModeratoraModel>
+﻿@model IEnumerable<ForumDlaGraczy.Models.ModeratorPodforumModel>
 
 @{
     ViewData["Title"] = "Lista moderatorów";
-
-    var nazwyUzytkownikow =
-        ViewBag.NazwyUzytkownikow as Dictionary<int, string>;
-
-    var nazwyPodforow =
-        ViewBag.NazwyPodforow as Dictionary<int, string>;
 }
+
 <div class="formularz-container tabela-szeroka">
     <div class="formularz-panel">
 
@@ -24,14 +19,17 @@
             </div>
         }
 
-        <div class="przyciski-formularza">
-            <a asp-controller="Moderatorzy"
-               asp-action="Dodaj"
-               class="przycisk-dodaj">
-                <i class="fa-solid fa-user-plus"></i>
-                Przypisz nowego moderatora
-            </a>
-        </div>
+        @if (User.IsInRole("Administrator"))
+        {
+            <div class="przyciski-formularza">
+                <a asp-controller="Moderatorzy"
+                   asp-action="Dodaj"
+                   class="przycisk-dodaj">
+                    <i class="fa-solid fa-user-plus"></i>
+                    Przypisz nowego moderatora
+                </a>
+            </div>
+        }
 
         @if (!Model.Any())
         {
@@ -49,54 +47,48 @@
                             <th>ID</th>
                             <th>Użytkownik</th>
                             <th>Podforum</th>
-                            <th>Akcje</th>
+
+                            @if (User.IsInRole("Administrator"))
+                            {
+                                <th>Akcje</th>
+                            }
                         </tr>
                     </thead>
 
                     <tbody>
                         @foreach (var przypisanie in Model)
                         {
-                            var idUzytkownika = przypisanie.UzytkownikId ?? 0;
-                            var idPodforum = przypisanie.PodforumId ?? 0;
-
-                            var nazwaUzytkownika = "Nieznany użytkownik";
-                            var nazwaPodforum = "Nieznane podforum";
-
-                            if (nazwyUzytkownikow != null &&
-                                nazwyUzytkownikow.ContainsKey(idUzytkownika))
-                            {
-                                nazwaUzytkownika = nazwyUzytkownikow[idUzytkownika];
-                            }
-
-                            if (nazwyPodforow != null &&
-                                nazwyPodforow.ContainsKey(idPodforum))
-                            {
-                                nazwaPodforum = nazwyPodforow[idPodforum];
-                            }
-
                             <tr>
                                 <td>@przypisanie.Id</td>
-                                <td>@nazwaUzytkownika</td>
-                                <td>@nazwaPodforum</td>
 
                                 <td>
-                                    <form asp-controller="Moderatorzy"
-                                          asp-action="Usun"
-                                          asp-route-id="@przypisanie.Id"
-                                          method="post"
-                                          style="display:inline">
-
-                                        @Html.AntiForgeryToken()
-
-                                        <button type="submit"
-                                                class="przycisk-usun"
-                                                onclick="return confirm('Czy na pewno chcesz odebrać uprawnienia tego moderatora?')">
-                                            <i class="fa-solid fa-user-minus"></i>
-                                            Odbierz uprawnienia
-                                        </button>
-
-                                    </form>
+                                    @(przypisanie.Uzytkownik?.UserName ?? "Nieznany użytkownik")
                                 </td>
+
+                                <td>
+                                    @(przypisanie.Podforum?.Nazwa ?? "Nieznane podforum")
+                                </td>
+
+                                @if (User.IsInRole("Administrator"))
+                                {
+                                    <td>
+                                        <form asp-controller="Moderatorzy"
+                                              asp-action="Usun"
+                                              asp-route-id="@przypisanie.Id"
+                                              method="post"
+                                              style="display:inline">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <button type="submit"
+                                                    class="przycisk-usun"
+                                                    onclick="return confirm('Czy na pewno chcesz odebrać uprawnienia tego moderatora?')">
+                                                <i class="fa-solid fa-user-minus"></i>
+                                                Odbierz uprawnienia
+                                            </button>
+                                        </form>
+                                    </td>
+                                }
                             </tr>
                         }
                     </tbody>

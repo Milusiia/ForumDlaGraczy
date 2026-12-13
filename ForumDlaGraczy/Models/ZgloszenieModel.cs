@@ -6,24 +6,23 @@ namespace ForumDlaGraczy.Models
     {
         public int Id { get; set; }
 
-        [Display(Name = "Numer wiadomości")]
-        public int WiadomoscId { get; set; }
+        // Zgłoszona odpowiedź
+        public int OdpowiedzId { get; set; }
+        public virtual OdpowiedzModel? Odpowiedz { get; set; }
 
-        [Display(Name = "Osoba zgłaszająca")]
-        public string AutorZglaszajacy { get; set; } = "";
+        // Użytkownik zgłaszający
+        [Required]
+        public string ZglaszajacyId { get; set; } = "";
 
-        [Display(Name = "Autor wiadomości")]
-        public string AutorWiadomosci { get; set; } = "";
+        public virtual UzytkownikAplikacjiModel? Zglaszajacy { get; set; }
 
-        [Display(Name = "Treść zgłoszonej wiadomości")]
-        public string TrescWiadomosci { get; set; } = "";
-
-        [Required(ErrorMessage = "Podaj powód zgłoszenia.")]
-        [StringLength(300, ErrorMessage = "Powód może mieć maksymalnie 300 znaków.")]
-        [Display(Name = "Powód zgłoszenia")]
+        [Required]
+        [StringLength(300)]
         public string Powod { get; set; } = "";
 
-        [Display(Name = "Status zgłoszenia")]
+        [StringLength(30)]
         public string Status { get; set; } = "Oczekujące";
+
+        public DateTime DataZgloszenia { get; set; } = DateTime.Now;
     }
 }

@@ -11,8 +11,11 @@ namespace ForumDlaGraczy.Models
         [Display(Name = "Nazwa kategorii")]
         public string Nazwa { get; set; } = "";
 
-        [StringLength(300, ErrorMessage = "Opis może mieć maksymalnie 300 znaków.")]
+        [StringLength(300, ErrorMessage = "Opis kategorii może mieć maksymalnie 300 znaków.")]
         [Display(Name = "Opis kategorii")]
         public string? Opis { get; set; }
+
+        public virtual ICollection<PodforumModel> Podfora { get; set; }
+            = new List<PodforumModel>();
     }
 }

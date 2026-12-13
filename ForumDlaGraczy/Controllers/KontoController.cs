@@ -1,5 +1,6 @@
 using ForumDlaGraczy.Models;
 using ForumDlaGraczy.Models.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
@@ -91,6 +92,7 @@ public class KontoController : Controller
     }
 
     // Wylogowanie (POST: /Konto/Wyloguj)
+    [Authorize]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Wyloguj()
