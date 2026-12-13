@@ -136,6 +136,34 @@ public static class SeedData
         }
         await context.SaveChangesAsync();
 
+        // Przypisanie obrazków gier w bazie
+        var obrazkiGier = new Dictionary<string, string>
+        {
+            ["Minecraft"] = "minecraft.jpg",
+            ["Counter-Strike"] = "counter-strike-2.avif",
+            ["League of Legends"] = "lol.jpg",
+            ["Valorant"] = "valorant.jpg",
+            ["Fortnite"] = "fortnite.jpg",
+            ["Wiedźmin 3"] = "wiedźmin3.jpg",
+            ["GTA V"] = "gta5.jpg",
+            ["GTA VI"] = "gta6.webp",
+            ["Guild Wars 2"] = "gw2.jpg",
+            ["Slay the Spire"] = "slay_the_spire.jpg",
+            ["The Sims 4"] = "sims4.jpg",
+            ["DayZ"] = "dayz.jpg",
+            ["No Man's Sky"] = "nomansky.avif"
+        };
+
+        var wszystkiePodfora = await context.Podfora.ToListAsync();
+        foreach (var podforum in wszystkiePodfora)
+        {
+            if (obrazkiGier.TryGetValue(podforum.Nazwa, out var plik) && podforum.ObrazekUrl != plik)
+            {
+                podforum.ObrazekUrl = plik;
+            }
+        }
+        await context.SaveChangesAsync();
+
         // Przykładowe ogłoszenia
         if (!await context.Ogloszenia.AnyAsync())
         {

@@ -8,32 +8,13 @@
 <div class="karuzela_gier">
     <i class="fa-solid fa-chevron-left"></i>
     <div class="gry">
-        @{
-            var gryWKaruzeli = new[]
-            {
-                ("Minecraft", "minecraft.jpg"),
-                ("Counter-Strike", "counter-strike-2.avif"),
-                ("League of Legends", "lol.jpg"),
-                ("Valorant", "valorant.jpg"),
-                ("Fortnite", "fortnite.jpg"),
-                ("Wiedźmin 3", "wiedźmin3.jpg"),
-                ("GTA V", "gta5.jpg"),
-                ("GTA VI", "gta6.webp"),
-                ("Guild Wars 2", "gw2.jpg"),
-                ("Slay the Spire", "slay_the_spire.jpg"),
-                ("The Sims 4", "sims4.jpg"),
-                ("DayZ", "dayz.jpg"),
-                ("No Man's Sky", "nomansky.avif")
-            };
-        }
-        @foreach (var (nazwaGry, obrazek) in gryWKaruzeli)
+        @foreach (var podforum in podfora.Where(p => !string.IsNullOrEmpty(p.ObrazekUrl)))
         {
-            var idPodforum = podfora.FirstOrDefault(p => p.Nazwa == nazwaGry)?.Id;
-            <a asp-controller="Watki" asp-action="Lista" asp-route-podforumId="@(idPodforum ?? 1)"
+            <a asp-controller="Watki" asp-action="Lista" asp-route-podforumId="@podforum.Id"
                draggable="false"
                class="kafelek-gry" style="text-decoration: none; flex-shrink: 0;">
-                <img src="~/images/@obrazek" class="grafika-gry" alt="@nazwaGry">
-                <span class="tytul-gry">@nazwaGry.ToUpper()</span>
+                <img src="~/images/@podforum.ObrazekUrl" class="grafika-gry" alt="@podforum.Nazwa">
+                <span class="tytul-gry">@podforum.Nazwa.ToUpper()</span>
             </a>
         }
     </div>
