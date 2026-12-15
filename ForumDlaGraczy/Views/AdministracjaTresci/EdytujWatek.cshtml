@@ -1,0 +1,47 @@
+﻿@model ForumDlaGraczy.Models.WatekModel
+
+@{
+    ViewData["Title"] = "Edytuj wątek";
+}
+
+<div class="formularz-container">
+    <div class="formularz-panel panel-administracyjny">
+
+        <div class="formularz-naglowek">
+            <h2><i class="fa-solid fa-pen"></i> Edytuj wątek</h2>
+            <p>Zmień tytuł lub treść pierwszej wiadomości.</p>
+        </div>
+
+        <form asp-action="EdytujWatek" method="post">
+
+            <input type="hidden" asp-for="Id" />
+
+            <div class="pole-formularza">
+                <label asp-for="Tytul">Tytuł wątku</label>
+                <input asp-for="Tytul" placeholder="Wpisz tytuł wątku..." />
+                <span asp-validation-for="Tytul" class="text-danger"></span>
+            </div>
+
+            <div class="pole-formularza">
+                <label for="tresc">Treść pierwszej wiadomości</label>
+                <textarea id="tresc"
+                          name="tresc"
+                          rows="6"
+                          placeholder="Wpisz treść pierwszej wiadomości...">@ViewBag.Tresc</textarea>
+            </div>
+
+            <div class="przyciski-formularza przyciski-edycji-watku">
+                <button type="submit" class="przycisk-dodaj">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    Zapisz zmiany
+                </button>
+
+                <a asp-action="Index" class="przycisk-wiadomosci">
+                    Anuluj
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+</div>

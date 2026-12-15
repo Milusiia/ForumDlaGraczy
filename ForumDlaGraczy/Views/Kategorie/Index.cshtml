@@ -5,7 +5,8 @@
 }
 
 <div class="formularz-container tabela-szeroka">
-    <div class="formularz-panel">
+
+    <div class="formularz-panel panel-administracyjny">
 
         <div class="formularz-naglowek">
             <h2><i class="fa-solid fa-folder"></i> Lista kategorii forum</h2>
@@ -41,7 +42,9 @@
         else
         {
             <div class="tabela-container">
+
                 <table class="tabela-administracyjna">
+
                     <thead>
                         <tr>
                             <th>ID</th>
@@ -73,6 +76,7 @@
                                 {
                                     <td>
                                         <div class="akcje-wiadomosci">
+
                                             <a asp-controller="Kategorie"
                                                asp-action="Edytuj"
                                                asp-route-id="@kategoria.Id"
@@ -94,16 +98,30 @@
                                                     <i class="fa-solid fa-trash"></i>
                                                     Usuń
                                                 </button>
+
                                             </form>
+
                                         </div>
                                     </td>
                                 }
                             </tr>
                         }
                     </tbody>
+
                 </table>
+
             </div>
         }
 
+        <div class="powrot-administracja">
+            <a asp-controller="PanelAdministracyjny"
+               asp-action="Index"
+               class="przycisk-wiadomosci">
+                <i class="fa-solid fa-arrow-left"></i>
+                Powrót do panelu administracyjnego
+            </a>
+        </div>
+
     </div>
+
 </div>

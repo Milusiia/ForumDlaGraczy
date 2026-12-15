@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using ForumDlaGraczy.Data;
 using ForumDlaGraczy.Models;
 using Microsoft.AspNetCore.Identity;
-
 var builder = WebApplication.CreateBuilder(args);
 
 // Pobranie adresu bazy z appsettings.json

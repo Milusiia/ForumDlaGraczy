@@ -778,3 +778,128 @@ body {
         color: white;
         text-decoration: none;
     }
+
+
+/* Odstęp między przyciskami w edycji wątku */
+.przyciski-edycji-watku {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+/* Fioletowy przycisk wiadomości */
+.przycisk-fioletowy {
+    background-color: #7652a8;
+    border-color: #7652a8;
+    color: white;
+}
+
+    .przycisk-fioletowy:hover {
+        background-color: #62418f;
+        border-color: #62418f;
+        color: white;
+    }
+
+/* Przyciski w tabeli użytkowników */
+.akcje-uzytkownika {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+    align-items: center;
+    white-space: nowrap;
+}
+
+    .akcje-uzytkownika form {
+        margin: 0;
+        flex-shrink: 0;
+    }
+
+    .akcje-uzytkownika a,
+    .akcje-uzytkownika button {
+        flex-shrink: 0;
+    }
+
+.tabela-szeroka .tabela-administracyjna th:last-child,
+.tabela-szeroka .tabela-administracyjna td:last-child {
+    width: 410px;
+}
+
+```css
+/* --- RESPONSYWNY PASEK NAWIGACJI --- */
+.pasek-nawigacji {
+    height: auto;
+    min-height: 90px;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 350px) minmax(0, 1fr);
+    gap: 15px;
+    padding: 15px 25px;
+}
+
+.sekcja_menu {
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.wyszukiwanie {
+    width: 100%;
+    min-width: 0;
+}
+
+.pole-wyszukiwania {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Mniejsze laptopy i tablety */
+
+@media (max-width: 1200px) {
+    .pasek-nawigacji {
+        grid-template-columns: 1fr 1fr;
+    }
+
+        .pasek-nawigacji > .sekcja_menu:first-child {
+            grid-column: 1 / -1;
+            justify-content: center;
+        }
+
+        .pasek-nawigacji > .wyszukiwanie {
+            grid-column: 1;
+        }
+
+        .pasek-nawigacji > .sekcja_menu:last-child {
+            grid-column: 2;
+            justify-content: flex-end;
+        }
+}
+
+/* Telefony i małe ekrany */
+
+@media (max-width: 768px) {
+    .pasek-nawigacji {
+        grid-template-columns: 1fr;
+        padding: 15px;
+        gap: 15px;
+    }
+
+        .pasek-nawigacji > .sekcja_menu:first-child,
+        .pasek-nawigacji > .wyszukiwanie,
+        .pasek-nawigacji > .sekcja_menu:last-child {
+            grid-column: 1;
+        }
+
+        .pasek-nawigacji > .sekcja_menu:first-child,
+        .pasek-nawigacji > .sekcja_menu:last-child {
+            justify-content: center;
+        }
+
+    .sekcja_menu {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .pole-wyszukiwania {
+        width: 100%;
+    }
+}
+
+```

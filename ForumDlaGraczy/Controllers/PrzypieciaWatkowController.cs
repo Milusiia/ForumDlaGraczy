@@ -67,5 +67,21 @@ namespace ForumDlaGraczy.Controllers
 
             return RedirectToAction("Edytuj");
         }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> PrzelaczPrzypiecie(int id)
+        {
+            var watek = await _context.Topics.FindAsync(id);
+
+            if (watek == null)
+                return NotFound();
+
+            watek.CzyPrzypiety = !watek.CzyPrzypiety;
+
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction("Index", "AdministracjaTresci");
+        }
     }
 }
