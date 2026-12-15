@@ -53,9 +53,9 @@ public class WatkiController : Controller
         return View(watki);
     }
 
-    // Szczegóły wątku i lista odpowiedzi ze stronicowaniem (GET: /Watki/Szczegoly/5?strona=1)
+    // Szczegóły wątku i lista odpowiedzi ze stronicowaniem 
     [HttpGet]
-    public async Task<IActionResult> Szczegoly(int id, int strona = 1)
+    public async Task<IActionResult> Szczegoly(int id, int strona = 1, int? odpowiedzId = null)
     {
         if (strona < 1) strona = 1;
 
@@ -81,13 +81,42 @@ public class WatkiController : Controller
         }
 
         int laczniePostow = await _context.Posts.CountAsync(p => p.WatekId == id);
+
+        // Jeżeli administrator przechodzi ze zgłoszenia,
+        // ustalamy stronę, na której znajduje się odpowiedź.
+        if (odpowiedzId.HasValue)
+        {
+            var zgloszonaOdpowiedz = await _context.Posts
+                .FirstOrDefaultAsync(p => p.Id == odpowiedzId && p.WatekId == id);
+
+            if (zgloszonaOdpowiedz == null)
+            {
+                return NotFound();
+            }
+
+            int poprzedniePosty = await _context.Posts
+                .CountAsync(p => p.WatekId == id &&
+                    (p.DataUtworzenia < zgloszonaOdpowiedz.DataUtworzenia ||
+                    (p.DataUtworzenia == zgloszonaOdpowiedz.DataUtworzenia &&
+                     p.Id < zgloszonaOdpowiedz.Id)));
+
+            strona = (poprzedniePosty / naStrone) + 1;
+        }
+
         int liczbaStron = Math.Max(1, (int)Math.Ceiling(laczniePostow / (double)naStrone));
-        if (strona > liczbaStron) strona = liczbaStron;
+
+        if (strona > liczbaStron)
+        {
+            strona = liczbaStron;
+        }
+
+        ViewBag.OdpowiedzId = odpowiedzId;
 
         var posty = await _context.Posts
             .Include(p => p.Autor)
             .Where(p => p.WatekId == id)
             .OrderBy(p => p.DataUtworzenia)
+            .ThenBy(p => p.Id)
             .Skip((strona - 1) * naStrone)
             .Take(naStrone)
             .ToListAsync();
@@ -159,6 +188,8 @@ public class WatkiController : Controller
         _context.Posts.Add(pierwszyPost);
         await _context.SaveChangesAsync();
 
+        await AktualizujRangeUzytkownika(userId);
+
         return RedirectToAction("Szczegoly", new { id = watek.Id });
     }
 
@@ -190,7 +221,30 @@ public class WatkiController : Controller
 
         _context.Posts.Add(odpowiedz);
         await _context.SaveChangesAsync();
-
+        await AktualizujRangeUzytkownika(userId);
         return RedirectToAction("Szczegoly", new { id = watekId });
+    }
+
+    // Automatyczna aktualizacja rangi użytkownika
+    private async Task AktualizujRangeUzytkownika(string userId)
+    {
+        int liczbaPostow = await _context.Posts
+            .CountAsync(p => p.UzytkownikAplikacjiId == userId);
+
+        var ranga = await _context.Rangi
+            .Where(r => r.WymaganaLiczbaPostow <= liczbaPostow)
+            .OrderByDescending(r => r.WymaganaLiczbaPostow)
+            .FirstOrDefaultAsync();
+
+        if (ranga != null)
+        {
+            var uzytkownik = await _userManager.FindByIdAsync(userId);
+
+            if (uzytkownik != null)
+            {
+                uzytkownik.RangaId = ranga.Id;
+                await _context.SaveChangesAsync();
+            }
+        }
     }
 }

@@ -5,9 +5,10 @@
 }
 
 <div class="formularz-container tabela-szeroka">
-    <div class="formularz-panel">
+    <div class="formularz-panel panel-administracyjny">
 
         <div class="formularz-naglowek">
+            <i class="fa-solid fa-bullhorn"></i>
             <h2>Lista ogłoszeń</h2>
             <p>Zarządzaj ogłoszeniami wyświetlanymi na forum.</p>
         </div>
@@ -104,6 +105,15 @@
                 </table>
             </div>
         }
+
+        <div class="przyciski-formularza">
+            <a asp-controller="PanelAdministracyjny"
+               asp-action="Index"
+               class="przycisk-wiadomosci">
+                <i class="fa-solid fa-arrow-left"></i>
+                Powrót do panelu administracyjnego
+            </a>
+        </div>
 
     </div>
 </div>

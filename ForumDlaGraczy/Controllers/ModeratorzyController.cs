@@ -115,6 +115,89 @@ namespace ForumDlaGraczy.Controllers
             return RedirectToAction("Index");
         }
 
+        // Formularz edycji przypisania moderatora
+        [Authorize(Roles = "Administrator")]
+        [HttpGet]
+        public async Task<IActionResult> Edytuj(int id)
+        {
+            var przypisanie = await _context.ModeratorzyPodforow
+                .FindAsync(id);
+
+            if (przypisanie == null)
+            {
+                return NotFound();
+            }
+
+            await PrzygotujListy();
+
+            var model = new PrzypisanieModeratoraModel
+            {
+                UzytkownikId = przypisanie.UzytkownikId,
+                PodforumId = przypisanie.PodforumId
+            };
+            ViewBag.Id = id;
+            return View(model);
+        }
+
+        // Zapisanie zmian w przypisaniu moderatora
+        [Authorize(Roles = "Administrator")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edytuj(int id, PrzypisanieModeratoraModel model)
+        {
+            await PrzygotujListy();
+
+            var przypisanie = await _context.ModeratorzyPodforow
+                .FindAsync(id);
+
+            if (przypisanie == null)
+            {
+                return NotFound();
+            }
+
+            var uzytkownik = await _context.Users
+                .FirstOrDefaultAsync(u => u.Id == model.UzytkownikId);
+
+            if (uzytkownik == null)
+            {
+                ModelState.AddModelError("UzytkownikId", "Nieprawidłowy użytkownik.");
+            }
+
+            var podforum = await _context.Podfora
+                .FirstOrDefaultAsync(p => p.Id == model.PodforumId);
+
+            if (podforum == null)
+            {
+                ModelState.AddModelError("PodforumId", "Nieprawidłowe podforum.");
+            }
+
+            bool istnieje = await _context.ModeratorzyPodforow
+                .AnyAsync(p =>
+                    p.Id != id &&
+                    p.UzytkownikId == model.UzytkownikId &&
+                    p.PodforumId == model.PodforumId);
+
+            if (istnieje)
+            {
+                ModelState.AddModelError("",
+                    "Ten użytkownik jest już moderatorem tego podforum.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            przypisanie.UzytkownikId = model.UzytkownikId;
+            przypisanie.PodforumId = model.PodforumId ?? 0;
+
+            await _context.SaveChangesAsync();
+
+            TempData["Komunikat"] = "Przypisanie moderatora zostało zmienione!";
+
+            return RedirectToAction("Index");
+        }
+
         // Odebranie uprawnień moderatora
         [Authorize(Roles = "Administrator")]
         [HttpPost]

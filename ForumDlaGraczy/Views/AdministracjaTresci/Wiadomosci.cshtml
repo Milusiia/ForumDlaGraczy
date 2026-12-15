@@ -5,13 +5,12 @@
     var watek = ViewBag.Watek as ForumDlaGraczy.Models.WatekAdministracyjnyModel;
 }
 
-<div class="zarzadzanie-container">
+<div class="formularz-container">
 
-    <div class="zarzadzanie-panel">
+    <div class="formularz-panel panel-administracyjny">
 
-        <div class="zarzadzanie-naglowek">
-            <i class="fa-solid fa-comments"></i>
-            <h2>Wiadomości w wątku</h2>
+        <div class="formularz-naglowek">
+            <h2><i class="fa-solid fa-comments"></i> Wiadomości w wątku</h2>
             <p>Przeglądaj, edytuj i usuwaj wiadomości użytkowników.</p>
         </div>
 
@@ -24,7 +23,7 @@
 
         @if (watek != null)
         {
-            <div class="informacje-watku">
+            <div class="komunikat-formularza">
                 <h3>@watek.Tytul</h3>
 
                 <p>
@@ -41,7 +40,7 @@
 
         @if (!Model.Any())
         {
-            <div class="brak-wiadomosci">
+            <div class="komunikat-formularza">
                 <i class="fa-solid fa-comment-slash"></i>
                 <p>Ten wątek nie ma jeszcze żadnych odpowiedzi.</p>
             </div>
@@ -121,12 +120,11 @@
         }
 
         <div class="powrot-administracja">
-            <a asp-controller="AdministracjaTresci"
-               asp-action="Index">
-
+            <a asp-controller="PanelAdministracyjny"
+               asp-action="Index"
+               class="przycisk-wiadomosci">
                 <i class="fa-solid fa-arrow-left"></i>
                 Powrót do listy wątków
-
             </a>
         </div>
 

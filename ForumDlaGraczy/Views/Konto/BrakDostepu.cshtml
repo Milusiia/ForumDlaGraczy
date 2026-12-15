@@ -1,0 +1,31 @@
+﻿@{
+    ViewData["Title"] = "Brak dostępu";
+}
+
+<div class="formularz-container">
+    <div class="formularz-panel text-center">
+
+        <div class="formularz-naglowek">
+            <i class="fa-solid fa-lock" style="font-size: 55px;"></i>
+
+            <h2>Brak dostępu</h2>
+
+            <p>
+                Niestety, nie masz uprawnień do wyświetlenia tej strony.
+            </p>
+        </div>
+
+        <p style="color: #94a3b8; margin-bottom: 30px;">
+            Ta sekcja jest dostępna wyłącznie dla administratorów.
+            Jeśli uważasz, że to pomyłka, skontaktuj się z administratorem.
+        </p>
+
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="przycisk-dodaj text-decoration-none">
+            <i class="fa-solid fa-house"></i>
+            Wróć na stronę główną
+        </a>
+
+    </div>
+</div>

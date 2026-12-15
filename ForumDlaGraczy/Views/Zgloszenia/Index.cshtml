@@ -45,7 +45,7 @@
                             <td>@zgloszenie.Powod</td>
 
                             <td>
-                                @if (zgloszenie.Status == "Oczekujące")
+                                @if (zgloszenie.Status == "Oczekujące" || zgloszenie.Status == "Oczekujace")
                                 {
                                     <span class="status-oczekujace">
                                         Oczekujące
@@ -60,7 +60,18 @@
                             </td>
 
                             <td>
-                                @if (zgloszenie.Status == "Oczekujące")
+                                @if (zgloszenie.Odpowiedz?.Temat != null)
+                                {
+                                    <a asp-controller="Watki"
+                                       asp-action="Szczegoly"
+                                       asp-route-id="@zgloszenie.Odpowiedz.Temat.Id"
+                                       asp-route-odpowiedzId="@zgloszenie.OdpowiedzId"
+                                       class="przycisk-podglad">
+                                        <i class="fas fa-eye"></i> Zobacz wiadomość
+                                    </a>
+                                }
+
+                                @if (zgloszenie.Status == "Oczekujące" || zgloszenie.Status == "Oczekujace")
                                 {
                                     <form asp-controller="Zgloszenia"
                                           asp-action="Rozpatrz"
@@ -76,10 +87,6 @@
                                             <i class="fas fa-check"></i> Rozpatrz
                                         </button>
                                     </form>
-                                }
-                                else
-                                {
-                                    <span>Sprawdzone</span>
                                 }
                             </td>
                         </tr>

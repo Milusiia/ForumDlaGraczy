@@ -1,0 +1,70 @@
+﻿@model ForumDlaGraczy.Models.PrzypisanieModeratoraModel
+
+@{
+    ViewData["Title"] = "Edytuj moderatora";
+}
+
+<div class="formularz-container">
+
+    <div class="formularz-panel panel-administracyjny">
+
+        <div class="formularz-naglowek">
+            <h2><i class="fa-solid fa-user-pen"></i> Edytuj moderatora</h2>
+            <p>Zmień użytkownika lub podforum przypisane do moderatora.</p>
+        </div>
+
+        @if (ViewBag.Komunikat != null)
+        {
+            <div class="komunikat-formularza">
+                @ViewBag.Komunikat
+            </div>
+        }
+
+        <form asp-controller="Moderatorzy"
+              asp-action="Edytuj"
+              asp-route-id="@ViewBag.Id"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <div class="pole-formularza">
+                <label asp-for="UzytkownikId">Wybierz użytkownika</label>
+
+                <select asp-for="UzytkownikId" asp-items="ViewBag.Uzytkownicy">
+                    <option value="">-- Wybierz użytkownika --</option>
+                </select>
+
+                <span asp-validation-for="UzytkownikId"></span>
+            </div>
+
+            <div class="pole-formularza">
+                <label asp-for="PodforumId">Wybierz podforum</label>
+
+                <select asp-for="PodforumId" asp-items="ViewBag.Podfora">
+                    <option value="">-- Wybierz podforum --</option>
+                </select>
+
+                <span asp-validation-for="PodforumId"></span>
+            </div>
+
+            <div class="przyciski-formularza">
+
+                <button type="submit" class="przycisk-dodaj">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    Zapisz zmiany
+                </button>
+
+                <a asp-controller="Moderatorzy"
+                   asp-action="Index"
+                   class="przycisk-wiadomosci">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Anuluj
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>

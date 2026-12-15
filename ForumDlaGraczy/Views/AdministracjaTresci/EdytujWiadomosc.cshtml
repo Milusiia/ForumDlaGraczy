@@ -6,11 +6,10 @@
 
 <div class="formularz-container">
 
-    <div class="formularz-panel">
+    <div class="formularz-panel panel-administracyjny">
 
         <div class="formularz-naglowek">
-            <i class="fa-solid fa-user-shield"></i>
-            <h2>Edytowanie wiadomości</h2>
+            <h2><i class="fa-solid fa-user-shield"></i> Edytowanie wiadomości</h2>
             <p>Edytuj treść wiadomości opublikowanej na forum.</p>
         </div>
 
@@ -52,15 +51,13 @@
 
         </form>
 
-        <div style="text-align: center; margin-top: 25px;">
+        <div class="powrot-administracja">
             <a asp-controller="AdministracjaTresci"
                asp-action="Wiadomosci"
                asp-route-id="@Model.WatekId"
-               style="color: #00ffa3; text-decoration: none;">
-
+               class="przycisk-wiadomosci">
                 <i class="fa-solid fa-arrow-left"></i>
                 Powrót do wiadomości
-
             </a>
         </div>
 

@@ -5,10 +5,11 @@
 }
 
 <div class="formularz-container tabela-szeroka">
-    <div class="formularz-panel">
+
+    <div class="formularz-panel panel-administracyjny">
 
         <div class="formularz-naglowek">
-            <h2>Lista moderatorów</h2>
+            <h2><i class="fa-solid fa-user-shield"></i> Lista moderatorów</h2>
             <p>Zarządzaj moderatorami przypisanymi do poszczególnych podforów.</p>
         </div>
 
@@ -41,7 +42,9 @@
         else
         {
             <div class="tabela-container">
+
                 <table class="tabela-administracyjna">
+
                     <thead>
                         <tr>
                             <th>ID</th>
@@ -72,29 +75,54 @@
                                 @if (User.IsInRole("Administrator"))
                                 {
                                     <td>
-                                        <form asp-controller="Moderatorzy"
-                                              asp-action="Usun"
-                                              asp-route-id="@przypisanie.Id"
-                                              method="post"
-                                              style="display:inline">
+                                        <div class="akcje-wiadomosci">
 
-                                            @Html.AntiForgeryToken()
+                                            <a asp-controller="Moderatorzy"
+                                               asp-action="Edytuj"
+                                               asp-route-id="@przypisanie.Id"
+                                               class="przycisk-edytuj">
+                                                <i class="fas fa-edit"></i>
+                                                Zmień
+                                            </a>
 
-                                            <button type="submit"
-                                                    class="przycisk-usun"
-                                                    onclick="return confirm('Czy na pewno chcesz odebrać uprawnienia tego moderatora?')">
-                                                <i class="fa-solid fa-user-minus"></i>
-                                                Odbierz uprawnienia
-                                            </button>
-                                        </form>
+                                            <form asp-controller="Moderatorzy"
+                                                  asp-action="Usun"
+                                                  asp-route-id="@przypisanie.Id"
+                                                  method="post"
+                                                  style="display:inline">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <button type="submit"
+                                                        class="przycisk-usun"
+                                                        onclick="return confirm('Czy na pewno chcesz odebrać uprawnienia tego moderatora?')">
+                                                    <i class="fa-solid fa-user-minus"></i>
+                                                    Odbierz uprawnienia
+                                                </button>
+
+                                            </form>
+
+                                        </div>
                                     </td>
                                 }
                             </tr>
                         }
                     </tbody>
+
                 </table>
+
             </div>
         }
 
+        <div class="powrot-administracja">
+            <a asp-controller="PanelAdministracyjny"
+               asp-action="Index"
+               class="przycisk-wiadomosci">
+                <i class="fa-solid fa-arrow-left"></i>
+                Powrót do panelu administracyjnego
+            </a>
+        </div>
+
     </div>
+
 </div>

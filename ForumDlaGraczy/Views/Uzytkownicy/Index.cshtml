@@ -1,7 +1,7 @@
 @model IEnumerable<ForumDlaGraczy.Models.UzytkownikAplikacjiModel>
 
 <div class="formularz-container tabela-szeroka">
-    <div class="formularz-panel">
+    <div class="formularz-panel panel-administracyjny">
 
         <div class="formularz-naglowek">
             <h2><i class="fas fa-users"></i> Lista użytkowników</h2>
@@ -30,6 +30,7 @@
                         <tr>
                             <th>Nazwa użytkownika</th>
                             <th>E-mail</th>
+                            <th>Ranga</th>
                             <th>Data rejestracji</th>
                             <th>Status konta</th>
                             <th>Akcje</th>
@@ -46,6 +47,7 @@
                             <tr>
                                 <td>@uzytkownik.UserName</td>
                                 <td>@uzytkownik.Email</td>
+                                <td>@(uzytkownik.Ranga?.Nazwa ?? "Brak rangi")</td>
                                 <td>@uzytkownik.DataRejestracji.ToString("dd.MM.yyyy")</td>
 
                                 <td>
@@ -64,50 +66,48 @@
                                 </td>
 
                                 <td>
-                                    <a asp-controller="Uzytkownicy"
-                                       asp-action="Szczegoly"
-                                       asp-route-id="@uzytkownik.Id"
-                                       class="przycisk-wiadomosci">
-                                        <i class="fas fa-eye"></i> Szczegóły
-                                    </a>
+                                    <div class="akcje-uzytkownika">
+                                        <a asp-controller="Uzytkownicy"
+                                           asp-action="Szczegoly"
+                                           asp-route-id="@uzytkownik.Id"
+                                           class="przycisk-wiadomosci">
+                                            <i class="fas fa-eye"></i> Szczegóły
+                                        </a>
 
-                                    <a asp-controller="Uzytkownicy"
-                                       asp-action="Edytuj"
-                                       asp-route-id="@uzytkownik.Id"
-                                       class="przycisk-edytuj">
-                                        <i class="fas fa-edit"></i> Edytuj
-                                    </a>
+                                        <a asp-controller="Uzytkownicy"
+                                           asp-action="Edytuj"
+                                           asp-route-id="@uzytkownik.Id"
+                                           class="przycisk-edytuj">
+                                            <i class="fas fa-edit"></i> Edytuj
+                                        </a>
 
-                                    @if (zablokowany)
-                                    {
-                                        <form asp-controller="Uzytkownicy"
-                                              asp-action="Odblokuj"
-                                              asp-route-id="@uzytkownik.Id"
-                                              method="post"
-                                              style="display:inline">
+                                        @if (zablokowany)
+                                        {
+                                            <form asp-controller="Uzytkownicy"
+                                                  asp-action="Odblokuj"
+                                                  asp-route-id="@uzytkownik.Id"
+                                                  method="post">
+                                                @Html.AntiForgeryToken()
 
-                                            @Html.AntiForgeryToken()
+                                                <button type="submit" class="przycisk-dodaj">
+                                                    <i class="fas fa-unlock"></i> Odblokuj
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <form asp-controller="Uzytkownicy"
+                                                  asp-action="Zablokuj"
+                                                  asp-route-id="@uzytkownik.Id"
+                                                  method="post">
+                                                @Html.AntiForgeryToken()
 
-                                            <button type="submit" class="przycisk-dodaj">
-                                                <i class="fas fa-unlock"></i> Odblokuj
-                                            </button>
-                                        </form>
-                                    }
-                                    else
-                                    {
-                                        <form asp-controller="Uzytkownicy"
-                                              asp-action="Zablokuj"
-                                              asp-route-id="@uzytkownik.Id"
-                                              method="post"
-                                              style="display:inline">
-
-                                            @Html.AntiForgeryToken()
-
-                                            <button type="submit" class="przycisk-usun">
-                                                <i class="fas fa-ban"></i> Zablokuj
-                                            </button>
-                                        </form>
-                                    }
+                                                <button type="submit" class="przycisk-usun">
+                                                    <i class="fas fa-ban"></i> Zablokuj
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
                                 </td>
                             </tr>
                         }
@@ -120,7 +120,8 @@
             <a asp-controller="PanelAdministracyjny"
                asp-action="Index"
                class="przycisk-wiadomosci">
-                <i class="fas fa-arrow-left"></i> Powrót do panelu administracyjnego
+                <i class="fas fa-arrow-left"></i>
+                Powrót do panelu administracyjnego
             </a>
         </div>
 
