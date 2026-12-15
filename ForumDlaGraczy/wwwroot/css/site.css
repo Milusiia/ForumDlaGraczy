@@ -759,3 +759,22 @@ body {
     background-color: #7b61ff !important;
     border-color: #7b61ff !important;
 }
+
+/*Przycisk przekierowania do innego linku */
+.przycisk-podglad {
+    display: inline-block;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    background-color: #611eb6;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 13px;
+    transition: background-color 0.2s;
+}
+
+    .przycisk-podglad:hover {
+        background-color: #611eb6;
+        color: white;
+        text-decoration: none;
+    }

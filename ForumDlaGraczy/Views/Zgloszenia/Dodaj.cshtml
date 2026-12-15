@@ -4,6 +4,28 @@
     ViewData["Title"] = "Zgłoś wiadomość";
 }
 
+<style>
+    .pole-zgloszenia {
+        background-color: #1c1d29 !important;
+        color: #ffffff !important;
+        border: 1px solid #4adea0 !important;
+        caret-color: #4adea0;
+    }
+
+        .pole-zgloszenia::placeholder {
+            color: #aeb8c7 !important;
+            opacity: 1;
+        }
+
+        .pole-zgloszenia:focus {
+            background-color: #1c1d29 !important;
+            color: #ffffff !important;
+            border-color: #4adea0 !important;
+            box-shadow: 0 0 0 3px rgba(74, 222, 160, 0.15) !important;
+            outline: none;
+        }
+</style>
+
 <div class="formularz-container">
     <div class="formularz-panel">
 
@@ -20,11 +42,13 @@
 
             <div class="pole-formularza">
                 <label asp-for="Powod">Powód zgłoszenia</label>
+
                 <textarea asp-for="Powod"
-                          class="form-control"
+                          class="form-control pole-zgloszenia"
                           rows="5"
                           maxlength="300"
                           placeholder="Wpisz powód zgłoszenia..."></textarea>
+
                 <span asp-validation-for="Powod" class="text-danger"></span>
             </div>
 

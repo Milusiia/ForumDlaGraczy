@@ -22,6 +22,7 @@ builder.Services.AddIdentity<UzytkownikAplikacjiModel, IdentityRole>(options =>
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Konto/Logowanie";
+    options.AccessDeniedPath = "/Konto/BrakDostepu";
 });
 
 builder.Services.AddControllersWithViews();
