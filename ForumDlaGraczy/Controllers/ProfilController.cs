@@ -43,7 +43,8 @@ public class ProfilController : Controller
         var model = new EdycjaProfiluViewModel
         {
             Email = uzytkownik.Email ?? "",
-            WiadomosciNaStrone = uzytkownik.WiadomosciNaStrone
+            WiadomosciNaStrone = uzytkownik.WiadomosciNaStrone,
+            WybranaSkorka = uzytkownik.WybranaSkorka
         };
 
         return View(model);
@@ -67,11 +68,16 @@ public class ProfilController : Controller
         // Przepisujemy zmienione dane z formularza do obiektu z bazy
         uzytkownik.Email = model.Email;
         uzytkownik.WiadomosciNaStrone = model.WiadomosciNaStrone;
+        uzytkownik.WybranaSkorka = model.WybranaSkorka;
 
         var wynik = await _userManager.UpdateAsync(uzytkownik);     
 
         if (wynik.Succeeded)
         {
+            Response.Cookies.Append("WybranaSkorka", model.WybranaSkorka, new CookieOptions
+            {
+                Expires = DateTimeOffset.Now.AddYears(1)
+            });
             TempData["Komunikat"] = "Profil został zaktualizowany";
             return RedirectToAction("Index");
         }

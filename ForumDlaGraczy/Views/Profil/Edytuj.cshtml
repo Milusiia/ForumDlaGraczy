@@ -19,8 +19,18 @@
 
             <div class="mb-3">
                 <label asp-for="WiadomosciNaStrone" class="form-label text-white"></label>
-                <input asp-for="WiadomosciNaStrone" class="form-control" />
+                <input asp-for="WiadomosciNaStrone" class="form-control kolor-domyslny" />
                 <span asp-validation-for="WiadomosciNaStrone" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="WybranaSkorka" class="form-label text-white"></label>
+                <select asp-for="WybranaSkorka" class="form-select kolor-domyslny">
+                    <option value="Ciemna">Ciemna (domyślna)</option>
+                    <option value="Jasna">Jasna (klasyczna)</option>
+                    <option value="Gamingowa">Gamingowa (neon e-sport)</option>
+                </select>
+                <span asp-validation-for="WybranaSkorka" class="text-danger"></span>
             </div>
 
             <div class="d-flex gap-2 mt-3">

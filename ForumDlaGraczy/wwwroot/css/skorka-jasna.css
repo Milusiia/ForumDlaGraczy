@@ -1,0 +1,78 @@
+/* SKÓRKA 1: JASNA – klasyczny, czytelny wygląd forum */
+
+body {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+}
+
+.pasek-nawigacji {
+    background: #ffffff !important;
+    border-bottom: 2px solid #cbd5e1 !important;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06) !important;
+}
+
+.pasek-nawigacji a,
+.pasek-nawigacji span,
+.pasek-nawigacji .Ogłoszenia,
+.pasek-nawigacji .Turnieje,
+.pasek-nawigacji .Ranking,
+.pasek-nawigacji .Powiadomienia {
+    color: #0f172a !important;
+}
+
+.pasek-nawigacji .logo-napis {
+    color: #2563eb !important;
+}
+
+.pole-wyszukiwania {
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+}
+
+.kolumna,
+.card.bg-dark,
+.list-group-item.bg-dark,
+.formularz-panel {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+    border-top: 3px solid #2563eb !important;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05) !important;
+}
+
+.card-header,
+.card-footer {
+    background: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+    color: #0f172a !important;
+}
+
+h1, h2, h3, h4, h5,
+.text-white {
+    color: #0f172a !important;
+}
+
+.text-secondary {
+    color: #475569 !important;
+}
+
+.kolor-domyslny,
+.form-control,
+.form-select {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+}
+
+.przycisk-domyslny,
+.btn-primary {
+    background-color: #2563eb !important;
+    border-color: #2563eb !important;
+    color: #ffffff !important;
+}
+
+.btn-outline-light {
+    color: #0f172a !important;
+    border-color: #94a3b8 !important;
+}

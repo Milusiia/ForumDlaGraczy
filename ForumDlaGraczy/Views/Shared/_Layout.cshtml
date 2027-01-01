@@ -1,3 +1,17 @@
+@using Microsoft.AspNetCore.Identity
+@using ForumDlaGraczy.Models
+@inject UserManager<UzytkownikAplikacjiModel> UserManager
+@{
+    string skorka = Context.Request.Cookies["WybranaSkorka"] ?? "Ciemna";
+    if (User.Identity?.IsAuthenticated == true)
+    {
+        var zalogowany = await UserManager.GetUserAsync(User);
+        if (zalogowany != null && !string.IsNullOrEmpty(zalogowany.WybranaSkorka))
+        {
+            skorka = zalogowany.WybranaSkorka;
+        }
+    }
+}
 <!DOCTYPE html>
 <html lang="pl">
 <head>
@@ -11,6 +25,14 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/ForumDlaGraczy.styles.css" asp-append-version="true" />
+    @if (skorka == "Jasna")
+    {
+        <link rel="stylesheet" href="~/css/skorka-jasna.css" asp-append-version="true" />
+    }
+    else if (skorka == "Gamingowa")
+    {
+        <link rel="stylesheet" href="~/css/skorka-gamingowa.css" asp-append-version="true" />
+    }
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -62,6 +84,10 @@
 
             @if (User.Identity?.IsAuthenticated == true)
             {
+                <a asp-controller="Wiadomosci" asp-action="Odebrane" class="Ogłoszenia text-decoration-none text-white">
+                    Wiadomości
+                </a>
+
                 <span class="text-white">
                     Cześć, <a asp-controller="Profil" asp-action="Index" class="text-white text-decoration-underline"><strong>@User.Identity.Name</strong></a>!
                 </span>

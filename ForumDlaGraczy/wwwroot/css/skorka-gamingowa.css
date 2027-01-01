@@ -1,0 +1,67 @@
+/* SKÓRKA 3: GAMINGOWA – agresywny motyw e-sportowy (neon róż + cyjan, ostre ramki) */
+
+body {
+    background: radial-gradient(circle at top, #1b0b2e 0%, #06030d 75%) !important;
+    color: #f8fafc !important;
+}
+
+.pasek-nawigacji {
+    background: linear-gradient(90deg, #0d041a 0%, #24083a 50%, #0d041a 100%) !important;
+    border-bottom: 2px solid #ff2a6d !important;
+    box-shadow: 0 0 20px rgba(255, 42, 109, 0.35) !important;
+}
+
+.pasek-nawigacji .logo-ikonka,
+.pasek-nawigacji .logo-napis {
+    color: #05d9e8 !important;
+    text-shadow: 0 0 10px rgba(5, 217, 232, 0.7);
+}
+
+.kolumna,
+.card.bg-dark,
+.list-group-item.bg-dark,
+.formularz-panel {
+    background: linear-gradient(160deg, #130724 0%, #080412 100%) !important;
+    border: 1px solid rgba(5, 217, 232, 0.35) !important;
+    border-top: 3px solid #ff2a6d !important;
+    border-radius: 4px !important;
+    box-shadow: 0 0 18px rgba(5, 217, 232, 0.12) !important;
+}
+
+.kafelek-gry {
+    border-radius: 4px !important;
+    border: 2px solid rgba(255, 42, 109, 0.5) !important;
+}
+
+.kafelek-gry:hover {
+    border-color: #05d9e8 !important;
+    box-shadow: 0 0 24px rgba(5, 217, 232, 0.55) !important;
+}
+
+.tytul-gry {
+    color: #05d9e8 !important;
+    text-shadow: 0 0 10px rgba(5, 217, 232, 0.85) !important;
+}
+
+.kolor-domyslny,
+.form-control,
+.form-select {
+    background-color: #0d051a !important;
+    color: #f8fafc !important;
+    border: 1px solid #05d9e8 !important;
+    border-radius: 4px !important;
+}
+
+.przycisk-domyslny,
+.btn-primary {
+    background: linear-gradient(90deg, #ff2a6d, #d91b5c) !important;
+    border-color: #ff2a6d !important;
+    border-radius: 4px !important;
+    box-shadow: 0 0 12px rgba(255, 42, 109, 0.5) !important;
+    color: #ffffff !important;
+}
+
+.Logowanie,
+.Rejestracja {
+    border-radius: 4px !important;
+}

@@ -1,0 +1,53 @@
+@model IEnumerable<ForumDlaGraczy.Models.PrywatnaWiadomoscModel>
+
+@{
+    ViewData["Title"] = "Skrzynka odbiorcza";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-white mb-0">Prywatne wiadomości – Odebrane</h2>
+        <div class="d-flex gap-2">
+            <a asp-action="Odebrane" class="btn btn-primary przycisk-domyslny btn-sm">Odebrane</a>
+            <a asp-action="Wyslane" class="btn btn-outline-light btn-sm">Wysłane</a>
+            <a asp-action="Napisz" class="btn btn-success btn-sm">+ Nowa wiadomość</a>
+        </div>
+    </div>
+
+    @if (TempData["Komunikat"] != null)
+    {
+        <div class="alert alert-success">@TempData["Komunikat"]</div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-secondary">Twoja skrzynka odbiorcza jest pusta.</div>
+    }
+    else
+    {
+        <div class="list-group">
+            @foreach (var w in Model)
+            {
+                <div class="list-group-item bg-dark text-white border-secondary mb-2 rounded d-flex justify-content-between align-items-center">
+                    <div>
+                        <a asp-action="Szczegoly" asp-route-id="@w.Id" class="text-decoration-none text-white">
+                            @if (!w.CzyPrzeczytana)
+                            {
+                                <span class="badge bg-warning text-dark me-2">Nowa</span>
+                            }
+                            <strong>@w.Temat</strong>
+                        </a>
+                        <div class="text-secondary small">
+                            Od: @(w.Nadawca?.UserName ?? "Nieznany") &bull; @w.DataWyslania.ToString("dd.MM.yyyy HH:mm")
+                        </div>
+                    </div>
+                    <form asp-action="Usun" method="post" class="d-inline">
+                        <input type="hidden" name="id" value="@w.Id" />
+                        <input type="hidden" name="powrot" value="Odebrane" />
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Usuń</button>
+                    </form>
+                </div>
+            }
+        </div>
+    }
+</div>
