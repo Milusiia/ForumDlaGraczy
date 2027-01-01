@@ -4,13 +4,12 @@
     ViewData["Title"] = "Zarządzanie wątkami";
 }
 
-<div class="zarzadzanie-container">
+<div class="formularz-container">
 
-    <div class="zarzadzanie-panel">
+    <div class="formularz-panel panel-administracyjny">
 
-        <div class="zarzadzanie-naglowek">
-            <i class="fa-solid fa-comments"></i>
-            <h2>Zarządzanie wątkami</h2>
+        <div class="formularz-naglowek">
+            <h2><i class="fa-solid fa-comments"></i> Zarządzanie wątkami i wiadomościami </h2>
             <p>Przeglądaj wątki i sprawdzaj aktywność użytkowników forum.</p>
         </div>
 
@@ -27,7 +26,6 @@
                         <th>Data utworzenia</th>
                         <th>Odsłony</th>
                         <th>Odpowiedzi</th>
-                        <th>Przypięty</th>
                         <th>Akcje</th>
                     </tr>
                 </thead>
@@ -55,25 +53,20 @@
                             <td>@watek.LiczbaOdpowiedzi</td>
 
                             <td>
-                                @if (watek.CzyPrzypiety)
-                                {
-                                    <span class="status-przypiety">Tak</span>
-                                }
-                                else
-                                {
-                                    <span class="status-nieprzypiety">Nie</span>
-                                }
-                            </td>
-
-                            <td>
                                 <a asp-controller="AdministracjaTresci"
                                    asp-action="Wiadomosci"
                                    asp-route-id="@watek.Id"
-                                   class="przycisk-wiadomosci">
-
+                                   class="przycisk-wiadomosci przycisk-fioletowy">
                                     <i class="fa-solid fa-eye"></i>
                                     Wiadomości
+                                </a>
 
+                                <a asp-controller="AdministracjaTresci"
+                                   asp-action="EdytujWatek"
+                                   asp-route-id="@watek.Id"
+                                   class="przycisk-wiadomosci">
+                                    <i class="fa-solid fa-pen"></i>
+                                    Edytuj wątek
                                 </a>
                             </td>
                         </tr>
@@ -86,11 +79,10 @@
 
         <div class="powrot-administracja">
             <a asp-controller="PanelAdministracyjny"
-               asp-action="Index">
-
+               asp-action="Index"
+               class="przycisk-wiadomosci">
                 <i class="fa-solid fa-arrow-left"></i>
                 Powrót do panelu administracyjnego
-
             </a>
         </div>
 

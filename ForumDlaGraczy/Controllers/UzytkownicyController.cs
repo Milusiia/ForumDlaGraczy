@@ -23,6 +23,7 @@ namespace ForumDlaGraczy.Controllers
         public async Task<IActionResult> Index()
         {
             var uzytkownicy = await _userManager.Users
+                .Include(u => u.Ranga)
                 .OrderBy(u => u.UserName)
                 .ToListAsync();
 
@@ -33,7 +34,9 @@ namespace ForumDlaGraczy.Controllers
         [HttpGet]
         public async Task<IActionResult> Szczegoly(string id)
         {
-            var uzytkownik = await _userManager.FindByIdAsync(id);
+            var uzytkownik = await _userManager.Users
+                .Include(u => u.Ranga)
+                .FirstOrDefaultAsync(u => u.Id == id);
 
             if (uzytkownik == null)
             {

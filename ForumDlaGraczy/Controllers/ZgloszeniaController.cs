@@ -26,10 +26,12 @@ namespace ForumDlaGraczy.Controllers
         public async Task<IActionResult> Index()
         {
             var zgloszenia = await _context.Zgloszenia
-                .Include(z => z.Zglaszajacy)
-                .Include(z => z.Odpowiedz)
-                    .ThenInclude(o => o!.Autor)
-                .ToListAsync();
+                 .Include(z => z.Zglaszajacy)
+                 .Include(z => z.Odpowiedz)
+                     .ThenInclude(o => o!.Autor)
+                 .Include(z => z.Odpowiedz)
+                     .ThenInclude(o => o!.Temat)
+                 .ToListAsync();
 
             return View(zgloszenia);
         }

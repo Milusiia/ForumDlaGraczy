@@ -6,11 +6,10 @@
 
 <div class="formularz-container">
 
-    <div class="formularz-panel">
+    <div class="formularz-panel panel-administracyjny">
 
         <div class="formularz-naglowek">
-            <i class="fa-solid fa-folder-plus"></i>
-            <h2>Dodawanie kategorii</h2>
+            <h2><i class="fa-solid fa-folder-plus"></i> Dodawanie kategorii</h2>
             <p>Utwórz nową kategorię dla społeczności graczy.</p>
         </div>
 
@@ -40,6 +39,13 @@
                     <i class="fa-solid fa-plus"></i>
                     Dodaj kategorię
                 </button>
+
+                <a asp-controller="Kategorie"
+                   asp-action="Index"
+                   class="przycisk-wiadomosci">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Anuluj
+                </a>
             </div>
 
         </form>

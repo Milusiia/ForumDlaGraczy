@@ -2,9 +2,12 @@
 using Microsoft.EntityFrameworkCore;
 using ForumDlaGraczy.Data;
 using ForumDlaGraczy.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace ForumDlaGraczy.Controllers
+
 {
+    [Authorize(Roles = "Administrator")]
     public class StatystykiController : Controller
     {
         private readonly ApplicationDbContext _context;

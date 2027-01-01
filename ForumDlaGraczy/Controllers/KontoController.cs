@@ -101,4 +101,11 @@ public class KontoController : Controller
 
         return RedirectToAction("Index", "Home");
     }
+
+    [AllowAnonymous]
+    [HttpGet]
+    public IActionResult BrakDostepu()
+    {
+        return View();
+    }
 }

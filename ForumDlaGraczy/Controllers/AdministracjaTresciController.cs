@@ -2,9 +2,11 @@
 using Microsoft.EntityFrameworkCore;
 using ForumDlaGraczy.Data;
 using ForumDlaGraczy.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace ForumDlaGraczy.Controllers
 {
+    [Authorize(Roles = "Administrator")]
     public class AdministracjaTresciController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -32,7 +34,8 @@ namespace ForumDlaGraczy.Controllers
                     CzyPrzypiety = w.CzyPrzypiety,
                     LiczbaOdpowiedzi = w.Posty.Count()
                 })
-                .OrderByDescending(w => w.DataUtworzenia)
+                .OrderByDescending(w => w.CzyPrzypiety)
+                .ThenByDescending(w => w.DataUtworzenia)
                 .ToListAsync();
 
             return View(watki);
@@ -162,6 +165,78 @@ namespace ForumDlaGraczy.Controllers
             return RedirectToAction(
                 "Wiadomosci",
                 new { id = idWatku });
+        }
+
+        // Formularz edycji wątku
+        [HttpGet]
+        public async Task<IActionResult> EdytujWatek(int id)
+        {
+            var watek = await _context.Topics
+                .FirstOrDefaultAsync(w => w.Id == id);
+
+            if (watek == null)
+            {
+                return NotFound();
+            }
+
+            var pierwszaWiadomosc = await _context.Posts
+                .Where(o => o.WatekId == id)
+                .OrderBy(o => o.DataUtworzenia)
+                .ThenBy(o => o.Id)
+                .FirstOrDefaultAsync();
+
+            if (pierwszaWiadomosc == null)
+            {
+                return NotFound();
+            }
+
+            ViewBag.Tresc = pierwszaWiadomosc.Tresc;
+
+            return View(watek);
+        }
+
+        // Zapisanie zmian w wątku
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EdytujWatek(
+            WatekModel model, string tresc)
+        {
+            var watek = await _context.Topics
+                .FirstOrDefaultAsync(w => w.Id == model.Id);
+
+            if (watek == null)
+            {
+                return NotFound();
+            }
+
+            var pierwszaWiadomosc = await _context.Posts
+                .Where(o => o.WatekId == model.Id)
+                .OrderBy(o => o.DataUtworzenia)
+                .ThenBy(o => o.Id)
+                .FirstOrDefaultAsync();
+
+            if (pierwszaWiadomosc == null)
+            {
+                return NotFound();
+            }
+
+            if (string.IsNullOrWhiteSpace(model.Tytul) ||
+                string.IsNullOrWhiteSpace(tresc))
+            {
+                ModelState.AddModelError("", "Tytuł i treść nie mogą być puste.");
+
+                ViewBag.Tresc = tresc;
+                return View(watek);
+            }
+
+            watek.Tytul = model.Tytul;
+            pierwszaWiadomosc.Tresc = tresc;
+
+            await _context.SaveChangesAsync();
+
+            TempData["Komunikat"] = "Wątek został zmieniony!";
+
+            return RedirectToAction("Index");
         }
     }
 }

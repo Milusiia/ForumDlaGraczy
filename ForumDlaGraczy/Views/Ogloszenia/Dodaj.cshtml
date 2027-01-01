@@ -5,8 +5,7 @@
 }
 
 <div class="formularz-container">
-
-    <div class="formularz-panel">
+    <div class="formularz-panel panel-administracyjny">
 
         <div class="formularz-naglowek">
             <i class="fa-solid fa-bullhorn"></i>
@@ -40,10 +39,16 @@
                     <i class="fa-solid fa-plus"></i>
                     Dodaj ogłoszenie
                 </button>
+
+                <a asp-controller="Ogloszenia"
+                   asp-action="Index"
+                   class="przycisk-wiadomosci">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Anuluj
+                </a>
             </div>
 
         </form>
 
     </div>
-
 </div>

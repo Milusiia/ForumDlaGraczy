@@ -7,7 +7,7 @@
 }
 
 <div class="formularz-container">
-    <div class="formularz-panel">
+    <div class="formularz-panel panel-administracyjny">
 
         <div class="formularz-naglowek">
             <h2><i class="fas fa-user-circle"></i> Szczegóły użytkownika</h2>
@@ -37,6 +37,11 @@
                     <tr>
                         <th>Telefon</th>
                         <td>@Model.PhoneNumber</td>
+                    </tr>
+
+                    <tr>
+                        <th>Ranga</th>
+                        <td>@(Model.Ranga?.Nazwa ?? "Brak rangi")</td>
                     </tr>
 
                     <tr>
